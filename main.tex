@@ -9,6 +9,7 @@
 \usepackage{booktabs}
 \usepackage{tabularx}
 \usepackage{array}
+\usepackage{graphicx}
 \setstretch{1.18}
 \hypersetup{colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue}
 
@@ -115,12 +116,13 @@ The realisation layer aligns the plan to the supplied audio, maps semantic gaze 
 \section{Research Methodology}
 
 \subsection{Narrative-Linked Acting Performance Dataset}
+\label{sec:dataset}
 
 The project develops a narrative-linked acting performance dataset to examine the relationship among story circumstances, character objectives, observable facial behaviours and their timing. \citet{huang2020movienet} and \citet{bain2021condensed} provide precedents for associating film content with textual and narrative structure. The initial corpus uses a purposive selection of Oscar-nominated films to examine professionally acted cinematic dialogue, including performances shaped by staging, framing and dramatic intention. Sample coverage will be described by film, actor, genre, period and language, with generalisation assessed separately.
 
 The current data-processing pipeline first organises film material, screenplays, subtitles, scenes, shot metadata and candidate dialogue sequences. It then develops two levels of narrative description. \emph{Film-level character profiles} summarise relatively persistent circumstances such as personal background, long-term objectives and recurring relationships across the story. \emph{Scene-level character objectives} identify what each character is trying to achieve in the present scene, the immediate obstacles or conflicts, and relevant relationships or preceding events. Candidate sequences are selected for performance analysis after this contextual organisation.
 
-For each selected sequence, computer-vision and audio analysis produce face tracks, Action Unit (AU) estimates, head pose, camera-relative gaze and dialogue-aligned timing. Cross-shot gaze-target inference uses nearby shots, approximate spatial relations among characters, head orientation and gaze estimates to propose targets that may lie outside the current shot. Vision-language-model assistance and manual checking are used to resolve or record ambiguous cases.
+For each selected sequence, computer-vision and audio analysis produce face tracks, Action Unit (AU) estimates, head pose, camera-relative gaze and dialogue-aligned timing. Cross-shot gaze-target inference uses nearby shots, approximate spatial relations among characters, head orientation and gaze estimates to propose targets that may lie outside the current shot. These machine outputs are treated as proposals: a human annotator labels a gaze timeline of MOVE and HOLD segments for every shot and character, which serves as the reference, and unresolved targets are logged explicitly. AU estimates are retained as supporting evidence rather than labels, because the pilot showed shot-dependent offsets and confounds from gaze and blinks (Section~\ref{sec:prelim-oscardp}).
 
 Because edited footage combines performance with cutting and camera placement (Section 2.1), each sequence also records shot scale, shot boundaries and whether a shot functions as a reaction shot. Timing statistics such as gaze-hold or reaction duration are computed only within continuous shots; an interval ended by a cut is marked as censored rather than treated as a completed duration. These fields allow analyses to control for presentation and, where possible, to distinguish performer timing from editorial timing.
 
@@ -143,6 +145,7 @@ The LLM is treated as a replaceable component rather than as the primary contrib
 The performance plan will support more than one plausible interpretation where the dialogue is ambiguous. For example, an outwardly calm reply may enact reassurance, concealment or confrontation depending on the current objective. Acting interpretation can be recorded at scene or beat level, while executable changes remain compact. The realisation layer then controls the detailed facial motion required to express those selected behaviours.
 
 \subsection{3D Animation Realisation}
+\label{sec:realisation}
 
 The initial execution baseline follows the existing prototype: semantic performance tags invoke fixed facial states, gaze/head presets and predefined interpolation alongside JALI-driven speech animation. The main realisation method uses direct rig control, which permits continuous values and locally editable timing curves for brows, eyes, cheeks, mouth and head, and remains compatible with the Maya/JALI production environment. AU-based and geometry-token routes are not developed as new models in this project. Where pretrained implementations are available, such as the AU mapping explored by \citet{durupinar2025prompt} or the language-to-geometry synthesis of \citet{song2026tdmm}, they serve as reference comparisons for parameter-level realisation rather than replacements for the narrative planner.
 
@@ -151,30 +154,116 @@ A separate \emph{joint-coordination} component will schedule eye, head, expressi
 The planned comparisons will first contrast fixed presets with continuous rig control using the same plan, then test continuous rig control with and without joint coordination. The resulting animation will retain editable motion parameters for 3D authoring and rendering. Concentrating on one representation allows the coordination problem to be studied in depth, while the pretrained references indicate how the findings relate to other levels of facial control.
 
 \section{Preliminary Work}
+\label{sec:preliminary}
+
+Three strands of preliminary work have been completed. They correspond to the three stages of the proposed framework: a gaze-specific planner (NarrativeGaze), a broader plan-to-animation prototype with an authoring study (\emph{From Dialogue to Performance}), and a film-performance data pipeline (OscarDP) that has been run end to end on one sequence. Table~\ref{tab:prelim} summarises each strand, the evidence it currently provides and the decision it informs.
+
+\begin{table}[h]
+\centering
+\small
+\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{0.17\textwidth}>{\raggedright\arraybackslash}p{0.24\textwidth}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}p{0.2\textwidth}}
+\toprule
+\textbf{Strand} & \textbf{Built} & \textbf{Current evidence} & \textbf{Informs} \\
+\midrule
+NarrativeGaze & LLM gaze planner for speakers and listeners; 3D eye--head execution & Implemented prototype; rendered gaze study not yet run & RQ1 (gaze), RQ3; first publication \\
+\addlinespace
+From Dialogue to Performance & Sparse semantic plan compiled to Maya/JALI; editable tags & 16-participant authoring study; 48-proposal context ablation (6 vignettes) & Plan representation; choice of high-context scenes \\
+\addlinespace
+OscarDP & Seven-stage film-performance pipeline & Stages 01--02 on 18 films; Stages 03--07 on one 115\,s \emph{Bugonia} sequence with human gaze labels and a first interpretation review & Dataset design; which observation layers are reliable \\
+\bottomrule
+\end{tabularx}
+\caption{Summary of preliminary work.}
+\label{tab:prelim}
+\end{table}
 
 \subsection{Narrative-Aware Gaze Planning}
 
-An initial study, \emph{NarrativeGaze: Context-Aware Gaze Animation for Conversational Characters}, developed a structured LLM-based approach to gaze decisions for speakers and listeners. It explores how dialogue, narrative context and character interaction influence gaze targets, persistent focus, temporary glances/aversion and time-aligned reactions. This establishes the first concrete part of the narrative-to-performance pipeline: choosing communicative gaze behaviour before generating the corresponding eye and head motion.
+An initial study, \emph{NarrativeGaze: Context-Aware Gaze Animation for Conversational Characters}, developed a structured LLM-based approach to gaze decisions for speakers and listeners. From the dialogue, narrative context and character interaction, the planner selects each character's gaze targets, distinguishes persistent focus from temporary glances and aversions, and anchors each change to the dialogue so that reactions are time-aligned with speech. This establishes the first concrete part of the narrative-to-performance pipeline: choosing communicative gaze behaviour before generating the corresponding eye and head motion.
+% TODO(author): add 2-3 sentences with verified specifics: LLM(s) used, the gaze event schema,
+% how targets are resolved to 3D positions, number of scenes/characters generated, and one short example.
 
-The earlier context-ablation evidence is drawn from a broader performance-planning prototype, described below. In that experiment, richer narrative and interpersonal context improved perceived overall scene fit and placement of performance changes, while the separately rated gaze criterion did not reach corrected statistical significance. A focused NarrativeGaze comparison will therefore evaluate the rendered gaze channel directly against conversation- and scene-driven alternatives, including a carefully specified S$^3$-inspired comparison.
+The earlier context-ablation evidence is drawn from a broader performance-planning prototype, described below. In that experiment, richer narrative and interpersonal context improved perceived overall scene fit and placement of performance changes, while the separately rated gaze criterion did not reach corrected statistical significance. Those ratings were made on text proposals rather than rendered motion. A focused NarrativeGaze comparison will therefore evaluate the rendered gaze channel directly against conversation- and scene-driven alternatives, including a carefully specified S$^3$-inspired comparison (Section~\ref{sec:evaluation}). The OscarDP gaze labels described in Section~\ref{sec:prelim-oscardp} provide film reference data for this study, including role-dependent gaze statistics against which generated gaze can be compared descriptively.
 
 \subsection{LLM-Based Performance Animation Prototype}
 
 The previous manuscript, \emph{From Dialogue to Performance}, implemented a semantic interpretation layer connecting dialogue and an editable Maya/JALI animation pipeline. A pretrained LLM generated character initial states and sparse, word-anchored changes in affect, attention, head behaviour and expressive blinks. The backend validated semantic tags, resolved dialogue timing and deterministically compiled supported directives into animation. Its shared two-character plan could be inspected and edited before execution.
 
-A formative interview study involved five practitioners with backgrounds in character animation, game cinematics and related production. A separate authoring experiment included 16 participants and compared prompt-level regeneration with editable semantic tags across four conversational scenes. Participants' author-rated match to their intended interpretation was higher in the editable-tag condition (5.97 versus 5.09 on a seven-point scale), as was final satisfaction (6.03 versus 5.06). The prior study also found that workflow order was fixed and did not establish a reduction in workload; these existing findings motivate the current work without requiring another workflow-centred study as the central PhD evaluation.
+A formative interview study involved five practitioners with backgrounds in character animation, game cinematics and related production. A separate authoring experiment included 16 participants and compared prompt-level regeneration with editable semantic tags across four conversational scenes. Participants' author-rated match to their intended interpretation was higher in the editable-tag condition (5.97 versus 5.09 on a seven-point scale), as was final satisfaction (6.03 versus 5.06). The condition order was fixed, the outcomes were self-assessed, and the study did not establish a reduction in workload; these findings motivate the current work without requiring another workflow-centred study as the central PhD evaluation.
 
 The text-only context-ablation experiment used six dyadic vignettes and 48 generated proposals. Full-context plans received higher ratings for overall scene fit (5.08 versus 4.80) and change timing (5.09 versus 4.84) after multiple-comparison correction, whereas perceived intention, affect and attention/gaze did not independently show corrected significant improvements.
 
 The modest difference is informative rather than simply negative. The Dialogue-Only condition is a strong baseline, because dialogue itself carries much of the narrative information, and two of the six vignettes were deliberately low-context cases in which the dialogue made the interaction explicit. Narrative context is expected to matter most where the spoken line underdetermines the performance, as in concealment, subtext or a relationship history not stated in the exchange. Holistic seven-point ratings of text proposals may also be insensitive to fine differences between plans. The next study therefore concentrates on high-context scenes, renders the plans as animation, and uses forced-choice intention identification and pairwise comparison rather than absolute ratings alone (Section~\ref{sec:evaluation}).
 
-The prototype also demonstrated the need for a richer motion backend: a finite preset vocabulary limited nuanced expressions, and head/eye behaviour could require more coordinated realisation. These observations motivate the continuous-control and AU-based methods described above.
+The prototype also demonstrated the need for a richer motion backend: a finite preset vocabulary limited nuanced expressions, and head/eye behaviour could require more coordinated realisation. These observations motivate the continuous rig-control and joint-coordination methods described in Section~\ref{sec:realisation}.
 
-\subsection{Oscar-Nominated Acting Performance Dataset Processing}
+\subsection{OscarDP: Oscar-Nominated Acting Performance Dataset}
+\label{sec:prelim-oscardp}
 
-OscarDP has established stages for character profiles, scene objectives, candidate sequence selection and observable motion extraction. Processing of a selected sequence from \emph{Bugonia} has reached Stage07, in which the extracted observations are being manually verified; earlier stages include Stage05, which measures facial, head and camera-relative gaze information on selected sequences. The pipeline also incorporates manual candidate review. Cross-shot target inference and higher-level acting interpretation will extend these observations to scene-relative targets and reviewed semantic explanations.
+OscarDP is the data pipeline behind the narrative-linked acting performance dataset (Section~\ref{sec:dataset}). It has been implemented as seven stages, of which the first two run on the whole corpus and the remainder have been run end to end on one pilot sequence. The purpose of the pilot was to establish which layers of film observation can be measured reliably enough to support acting interpretation, before the annotation effort is scaled to further sequences.
 
-The next demonstrator will present a selected dialogue sequence with its screenplay context, character objectives, shot structure, AU/head/gaze measurements, candidate cross-shot targets and the resulting acting interpretation. This forms a worked example of the proposed relationship between narrative context and facial performance data.
+\subsubsection{Pipeline and Current Coverage}
+
+\begin{table}[h]
+\centering
+\small
+\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{0.25\textwidth}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}p{0.25\textwidth}}
+\toprule
+\textbf{Stage} & \textbf{Method} & \textbf{Coverage} \\
+\midrule
+01 Shots & TransNetV2 shot boundaries; three sampled frames per shot & 18 films \\
+02 Dialogue \& script & Subtitle--screenplay--shot alignment; LLM annotation with deterministic preflight and validator; manual review & 18 films \\
+03 Visual shots & Shot scale, visible people and props from sampled frames (LLM-assisted) & 1 film (\emph{Bugonia}) \\
+04 Narrative context & Scenes, film-level character profiles (04.1), scene-level objectives (04.2), candidate sequence selection (04.3) & 1 film (\emph{Bugonia}) \\
+05 Measurements & Face tracking, identity clustering, OpenFace AU, head pose and camera-relative gaze; temporal event candidates & Selected \emph{Bugonia} shots \\
+06 Gaze targets & Scene layout (06.1), in-shot eye/head direction (06.2), cross-shot target inference (06.3); human gaze timeline labels & \texttt{seq\_006} (13 shots) \\
+07 Acting interpretation & Speech-gated AU and head evidence; LLM interpretation grounded in gaze and Stage04 context; human review & \texttt{seq\_006} \\
+\bottomrule
+\end{tabularx}
+\caption{OscarDP stages and current coverage. LLM-generated annotations in Stages 03--07 are treated as candidates until reviewed.}
+\label{tab:oscardp}
+\end{table}
+
+Table~\ref{tab:oscardp} lists the stages. Every stage writes a separate output that references stable upstream shot, event and state identifiers, so a later stage never modifies an earlier one, and machine output, LLM proposals and human-verified labels carry distinct status fields. Timestamps are film-global, and all head and gaze measurements remain camera-relative within a shot.
+
+\subsubsection{Worked Sequence: \emph{Bugonia} \texttt{seq\_006}}
+
+The pilot sequence is a 115\,s dialogue scene from \emph{Bugonia} with 13 shots and three characters (Michelle, Teddy and Don), selected from the Stage04.3 sequence candidates. Stage04.2 supplies each character's objective for the scene. Stage05 tracks the faces and extracts AU, head-pose and gaze estimates per frame.
+
+Gaze targets were the first layer to be verified. The machine pipeline proposes candidate segment boundaries (MOVE units) and target hypotheses from a rough scene layout, in-shot eye and head direction and visual inspection of frames. A human reviewer then labelled a gaze timeline for every shot and character: a MOVE ends when the eyes land on a target and is followed by a HOLD on that target, with targets drawn from the named characters or a performative direction (down, up, left, right, closed, unfocused). These labels are frozen as the reference for the sequence, and the machine output is evaluated against them. Figure~\ref{fig:seq006} shows the aligned timeline of shots, dialogue, human gaze, machine head and AU evidence and the interpreted beats.
+
+\begin{figure}[h]
+\centering
+\IfFileExists{figures/seq006_timeline.pdf}{%
+  \includegraphics[width=\textwidth]{figures/seq006_timeline.pdf}%
+}{%
+  \fbox{\parbox[c][5cm][c]{0.9\textwidth}{\centering Figure placeholder: OscarDP \texttt{seq\_006} timeline\\(\texttt{reports/stage07/tt12300742/figures\_002/timeline.pdf})}}%
+}
+\caption{OscarDP worked sequence (\emph{Bugonia}, \texttt{seq\_006}): shot boundaries, dialogue, human-labelled gaze, machine head-movement and AU evidence, and interpreted acting beats with their review verdicts.}
+\label{fig:seq006}
+\end{figure}
+% TODO(author): copy figures_002/timeline.pdf to figures/seq006_timeline.pdf. Check that dialogue quoted in the figure labels is acceptable to show.
+
+\subsubsection{Findings}
+
+\paragraph{Gaze-shift timing.} The human labels contain 45 gaze shifts. Machine MOVE units fall within $\pm$0.25\,s of 30 of them, and 37 have some raw machine event nearby. Of 48 machine MOVEs, 23 match a labelled shift and 22 fall inside a labelled HOLD. Where the head contributes to a MOVE, the machine unit starts a median 0.37\,s earlier and ends 0.75\,s later than the human label, because the head continues to turn after the eyes have landed. Automatic boundaries are therefore useful as proposals for human labelling, but not yet as labels.
+
+\paragraph{Gaze targets.} On labelled HOLDs, the fused machine target is correct wherever it commits to one (accuracy 1.0) but commits on only 23\% of them. Cross-shot target inference is thus precise but low in coverage, which supports keeping human labels as the reference and logging unresolved targets explicitly. An exploratory observation suggests a route to higher coverage: in close shots the horizontal iris position within the eye opening separates looks to Teddy and to Don, which the OpenFace gaze angles do not.
+
+\paragraph{Eye--head coordination.} For the 18 labelled shifts with usable head data, the eyes lead and the head turns a median of only 3.9$^\circ$; the shifts divide evenly between eyes only, head completed at landing, and head still moving after landing (6 each). Because the interlocutors in this staging are close together, most target changes are carried by the eyes. This is direct evidence for the realisation layer (Section~\ref{sec:realisation}): gaze shifts should be distributed between eyes and head according to target separation rather than executed as a fixed look-at.
+
+\paragraph{Speech and head motion.} Within gaze HOLDs, Michelle's head moves at 11.3$^\circ$/s while she is speaking and 4.1$^\circ$/s while silent. Short head movements during speech are not locked to speech-energy peaks (30\% of movements versus 34\% expected by chance). Of 22 head movements on reliable tracks, 14 are nods, shakes or tilts that can carry meaning; the rest are speech-related beats and are described as speaking style rather than interpreted.
+
+\paragraph{Gaze by conversational role.} Splitting the human labels by who is speaking shows role-dependent behaviour: Teddy looks away 48\% of the time while speaking and 22\% while listening. In the one two-person shot, the two characters hold mutual gaze for 10.1 of 17.9\,s and briefly share attention on Don, with one turning to Don 0.92\,s after the other. Rates computed from less than 10\,s of labels are reported as unstable.
+
+\paragraph{Facial Action Units.} AU estimates were the least reliable layer. For the same actor, AU levels shift by about two intensity points between shots with pose, lighting and framing, so per-shot normalisation does not remove the problem. Eye-region AUs are also confounded by gaze shifts, blinks and vertical gaze; masking these intervals reduced eye-region AU episodes on reliable tracks from 22 to 14. Subtle and sustained expressions, such as a smile seen by the reviewer, can remain below the episode threshold.
+
+\paragraph{Acting interpretation.} An LLM produced beat-level interpretations from the Stage04 context together with the gaze, head and AU evidence; each beat names the character's scene objective and a tactic. A first human review of 15 beats found 4 in agreement, 9 in partial agreement and 2 in disagreement. Readings grounded in gaze held; the rejected parts came from AU episodes (blinks read as lid tightening, mouth AUs during speech read as tension) and from analyst-level knowledge being attributed to a character. A revised prompt treats AU episodes as hints that never name an emotion, restricts each character to what it can see and hear, checks listener looks against gaze relations, and interprets only isolated head gestures. Its 15 beats await review. Because the revision was written after the first review, it is not an independent test.
+
+\subsubsection{Implications for the Research Design}
+
+The pilot changes the dataset design in four ways. First, human-labelled gaze timelines are the primary verified layer; machine gaze output serves as proposals and is evaluated against them. Second, AU measurements are used as supporting evidence rather than as labels for interpretation, and AU-based claims require visual confirmation. Third, the interpretation schema records what each character can know, which also constrains the planner in Section~\ref{sec:planning}. Fourth, the cost of labelling one sequence (45 shifts over 115\,s and 13 shots) sets the realistic scale of the reviewed dataset, which is why retrieval rather than fine-tuning is the main planning method.
+
+The pilot has clear limits. It covers one sequence, one film and one reviewer, and its statistics are descriptive. The next steps are to write the annotation guide from the labelling rules above, label further sequences from \emph{Bugonia} and at least one other film, double-label a stratified sample to estimate agreement, and review the revised interpretations (Section~\ref{sec:evaluation}).
 
 \section{Evaluation Strategy}
 \label{sec:evaluation}
@@ -253,6 +342,8 @@ The main risks to the project and the corresponding mitigation strategies are su
 The number of reviewed narrative-to-performance examples remains small. & Retrieval-based planning is the main method and does not require large training sets; fine-tuning is framed as an experimental question; review effort is concentrated on high-context sequences; the reviewed set also serves as an evaluation benchmark. \\
 \addlinespace
 Cross-shot gaze-target inference proves unreliable. & Gaze-target labels are restricted to sequences in which the target is visible or confidently resolved; uncertain cases are logged in an explicit category; timing analyses rely on within-shot observations. \\
+\addlinespace
+Automatic facial measurements (AUs) are too unreliable to ground acting interpretation. & Observed in the pilot; AUs are used only as hints and require visual confirmation; verified gaze and head layers carry the interpretation; AU-dependent claims are flagged in the dataset. \\
 \addlinespace
 Perceptual differences between planning conditions are too small to detect. & Studies focus on scenes in which dialogue underdetermines the performance; forced-choice identification and pairwise comparison replace absolute ratings as primary measures; sample size follows a power analysis and a pilot study. \\
 \addlinespace
