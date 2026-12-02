@@ -5,6 +5,7 @@
 !*.bib
 !/.gitignore
 !/REVIEW_NOTES.md
+!/figures/*.pdf
 
 # Keep local tool configuration private.
 /.agents/
