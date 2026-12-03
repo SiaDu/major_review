@@ -11,6 +11,7 @@
 \definecolor{rqb}{HTML}{D4873A}
 \definecolor{rqc}{HTML}{2A7F76}
 \definecolor{wrt}{HTML}{A3A9B1}
+\definecolor{rqd}{HTML}{7D62B0}
 \begin{document}
 \hyphenpenalty=10000
 \begin{tikzpicture}[font=\footnotesize, color=ink, x=1cm, y=1cm]
@@ -29,12 +30,12 @@
 \node[font=\scriptsize\bfseries] at ({\mx{18}},0.85) {2028};
 % tasks: label/start/end/colour
 \foreach \t/\s/\e/\c [count=\r from 1] in {
-  {Annotation guide, official clips, \emph{Bugonia}}/0/4/rqa,
-  {NarrativeGaze: rendered study, then submission}/0/10/rqa,
-  {Dataset to minimum target (20 films)}/4/10/rqa,
-  {Rig control and joint coordination}/6/14/rqb,
-  {Planning experiments; dataset and planner paper}/10/15/rqa,
-  {Motion evaluation and perception study}/14/19/rqc,
+  {Annotation guide; remaining \emph{Bugonia} sequences}/0/4/rqd,
+  {Study 1: gaze $\times$ expression premise}/1/5/rqc,
+  {Gaze dataset to minimum target; direction rules}/4/11/rqd,
+  {Realisation over the given expression}/6/13/rqb,
+  {Planning experiments with rules; held-out films}/10/15/rqa,
+  {Studies 2--3: identification and rule ablation}/14/19/rqc,
   {Thesis writing}/16/22/wrt}{
   \pgfmathsetmacro{\y}{-\r*0.52+0.2}
   \node[anchor=east, font=\scriptsize, text width=5.0cm, align=right] at (\X-0.15,\y) {\t};
@@ -48,7 +49,7 @@
 }
 % legend
 \pgfmathsetmacro{\ly}{-\rows*0.52-0.45}
-\foreach \c/\l/\o in {rqa/RQ1 planning and dataset/0, rqb/RQ2 realisation/3.6, rqc/RQ3 evaluation/6.3, wrt/Writing/8.8}{
+\foreach \c/\l/\o in {rqd/RQ2 data and rules/0, rqa/RQ1 planning/2.75, rqb/RQ3 realisation/5.0, rqc/RQ4 perception/7.4, wrt/Writing/9.9}{
   \fill[\c, rounded corners=1pt] ({\X+\o},\ly-0.08) rectangle ({\X+\o+0.35},\ly+0.08);
   \node[anchor=west, font=\scriptsize, color=muted] at ({\X+\o+0.42},\ly) {\l};
 }
