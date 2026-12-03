@@ -39,7 +39,7 @@
 
 % cards
 \foreach \i/\x/\t/\d in {
-  1/2.95/Context interpretation/{Speakers, addressees, relationships, objectives and beats},
+  1/2.95/Context interpretation/{Story, scene and line: status, knowledge, tactics, addressees, referents},
   3/10.65/Realisation/{Eye--head allocation, blinks over the given expression, line-level head activity}}{
   \node[card, anchor=north west] (c\i) at (\x,2.3) {};
   \node[num=muted] at ($(c\i.north west)+(0.3,-0.32)$) {\i};
@@ -68,9 +68,9 @@
 % dataset band
 \fill[band, rounded corners=4pt] (6.8,-0.45) rectangle (13.85,-1.55);
 \node[font=\footnotesize\bfseries, anchor=west] at (7.0,-0.72) {OscarDP film gaze data $\rightarrow$ direction rules};
-\node[font=\scriptsize, anchor=west, align=left] at (7.0,-1.2) {\textbf{What, when}\quad R1, R2, R6--R8};
+\node[font=\scriptsize, anchor=west, align=left] at (7.0,-1.2) {\textbf{Semantic}\quad S1--S6};
 \draw[hair, line width=0.6pt] (10.45,-1.02) -- (10.45,-1.38);
-\node[font=\scriptsize, anchor=west, align=left] at (10.6,-1.2) {\textbf{Timing}\quad R3--R5};
+\node[font=\scriptsize, anchor=west, align=left] at (10.6,-1.2) {\textbf{Structural}\quad T1--T8};
 \draw[arr] ($(c2.south)+(0,-0.68)$) -- node[font=\scriptsize, color=muted, left, align=right]{direction\\ notes} ($(c2.south)+(0,0)$);
 \draw[arr] ($(c3.south)+(0,-0.68)$) -- node[font=\scriptsize, color=muted, right, align=left]{timing\\ parameters} ($(c3.south)+(0,0)$);
 
@@ -109,7 +109,7 @@
 \node[font=\scriptsize, color=muted, anchor=south west, inner sep=1pt] at (5.6,-1.78) {glance down};
 \node[font=\scriptsize, color=dana, anchor=south west, inner sep=1pt] at (8.2,-1.78) {back to Dana};
 \fill[ink] (5.6,-1.86) circle (0.55mm);
-\node[font=\scriptsize, color=accent, anchor=west] at (7.5,-2.08) {eyes land before ``are'' (R3)};
+\node[font=\scriptsize, color=accent, anchor=west] at (7.5,-2.08) {eyes land before ``are'' (T3)};
 
 % Sam head
 \fill[band, rounded corners=5pt] (\L,-2.53) rectangle (11.0,-2.17);
@@ -127,7 +127,7 @@
 \node[font=\scriptsize, color=muted, anchor=south west, inner sep=1pt] at (11.0,-3.58) {glance left};
 \node[font=\scriptsize, color=sam, anchor=south west, inner sep=1pt] at (12.6,-3.58) {back to Sam};
 \fill[ink] (11.0,-3.66) circle (0.55mm);
-\node[font=\scriptsize, color=accent, anchor=west] at (11.05,-3.95) {latency and glance length (R4, R5)};
+\node[font=\scriptsize, color=accent, anchor=west] at (11.05,-3.95) {latency and glance length (T4, T5)};
 
 % beat note
 \node[font=\scriptsize, color=muted, anchor=north west] at (\L,-4.15) {Beat (Dana): objective \textcolor{ink}{keep the loss hidden}; the calm face is given, the brief look away is planned};

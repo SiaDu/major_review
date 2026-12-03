@@ -21,7 +21,7 @@
 \maketitle
 
 \begin{abstract}
-\noindent This research investigates how the gaze of a 3D character in dialogue can be chosen and timed from the narrative context of a scene, and realised as editable eye and head animation. Speech and facial expression are treated as input signals and the dialogue and narrative as context; the system does not generate facial expression, but decides how gaze should complete a given expression. A large language model (LLM) writes an editable \emph{gaze script}, a sparse list of word-anchored changes in what each character looks at. Existing systems obtain the direction behind such choices from a person, as directorial tags or edits. The central question of this project is whether that direction can instead be supplied by evidence from professionally performed film scenes, distilled into explicit, testable \emph{direction rules}, such as how often speakers and listeners look away, how far the eyes lead the words, and how long each role holds its gaze. Three strands of preliminary work support the proposal. An LLM gaze planner runs in a Maya/JALI prototype, where animators kept 269 of 278 proposed gaze decisions but still added, changed or removed 26; a 16-participant authoring study showed that editing the plan matched participants' intended reading better than regenerating it from a prompt; and OscarDP, a pipeline for films with Oscar-nominated performances, recovers gaze targets across the shots of edited scenes and has been run on three sequences, where the first role- and timing-dependent gaze patterns appear. The remaining work builds the gaze dataset, derives and validates the direction rules, develops eye--head--blink realisation over a given expression, and tests in three perception studies whether viewers read the intended dramatic situation from gaze alone.
+\noindent This research investigates how the gaze of a 3D character in dialogue can be chosen and timed from the narrative context of a scene, and realised as editable eye and head animation. Speech and facial expression are treated as input signals and the dialogue and narrative as context; the system does not generate facial expression, but decides how gaze should complete a given expression. A large language model (LLM) writes an editable \emph{gaze script}, a sparse list of word-anchored changes in what each character looks at. Existing systems obtain the direction behind such choices from a person, as directorial tags or edits. The central question of this project is whether that direction can instead be supplied by evidence from professionally performed film scenes, distilled into explicit, testable \emph{direction rules} that link semantic conditions of a scene, such as whom a line is addressed to, what it refers to, the characters' relative status, what each character knows and where a character changes tactic, to how performers use their gaze. The LLM's role is to recognise these conditions from the story, the scene and the line; the rules state what performers do under them, and timing regularities that need no language understanding are kept separate as a measured prior. Three strands of preliminary work support the proposal. An LLM gaze planner runs in a Maya/JALI prototype, where animators kept 269 of 278 proposed gaze decisions but still added, changed or removed 26; a 16-participant authoring study showed that editing the plan matched participants' intended reading better than regenerating it from a prompt; and OscarDP, a pipeline for films with Oscar-nominated performances, recovers gaze targets across the shots of edited scenes and has been run on three sequences, where the first role- and timing-dependent gaze patterns appear. The remaining work builds the gaze dataset, derives and validates the direction rules, develops eye--head--blink realisation over a given expression, and tests in three perception studies whether viewers read the intended dramatic situation from gaze alone.
 \end{abstract}
 
 \section{Introduction}
@@ -32,16 +32,16 @@ Gaze also changes how the rest of the face is read. \citet{adams2003gaze,adams20
 
 Professional animators make this decision by interpreting the script and the director's intentions, and production tools expose gaze as targets and timings that an animator can key and adjust \citep{pejsa2016authoring}. Automatic methods generate eye and head motion from speech \citep{le2012speech,zhuang2026talkingeyes} or from scene saliency \citep{goude2024saliency}, but these signals indicate who is talking and what is conspicuous, not why a character looks or looks away. The most complete recent system, S$^3$ \citep{pan2024s3}, combines speech, scene and a \emph{Directorial Script} of tags, but its authors note that it does not infer emotional or cognitive information; the tags that carry the acting choice are written by a person. The first strand of this project, NarrativeGaze, showed that an LLM can propose such choices from dialogue and narrative context as an editable gaze plan. In an authoring study, animators kept most of the proposed gaze decisions but still added, changed or removed some of them (Section~\ref{sec:prelim-gaze}). Human direction remains part of the loop.
 
-This raises the question that organises the project: \emph{where can the direction that a person currently supplies come from?} An LLM proposes gaze from general knowledge, not from evidence of how performers actually use gaze in comparable dramatic situations. Professionally acted film scenes contain that evidence. This project measures gaze in such scenes and distils it into explicit \emph{direction rules}: statements of the form ``in this condition, this gaze behaviour occurs with this frequency or timing'', such as the share of time speakers and listeners look away, how far the eyes lead the words, and how long each conversational role holds its gaze. Each rule is a data-derived equivalent of a director's note. Because each rule is explicit, it can be checked on held-out films, supplied to the planner or to the realisation stage, and removed in an ablation to test whether viewers' reading of the scene depends on it.
+This raises the question that organises the project: \emph{where can the direction that a person currently supplies come from?} An LLM proposes gaze from general knowledge, not from evidence of how performers actually use gaze in comparable dramatic situations. Professionally acted film scenes contain that evidence. This project measures gaze in such scenes and distils it into explicit \emph{direction rules}: statements of the form ``under this condition, this gaze behaviour occurs with this frequency or timing''. Two kinds of regularity have to be distinguished. \emph{Structural} regularities depend only on turn-taking and timing, such as the share of time speakers and listeners look away or how long each role holds its gaze. They can be computed from the speech and transcript alone, speech-driven methods already exploit them, and they require no understanding of what is said. \emph{Semantic} regularities depend on what is said and why: whether a line refers to a person or object present in the scene, whom it is addressed to among several listeners, the characters' relative status, what each character knows at that moment and where a character changes tactic. Only the second kind requires a model that reads the story, and it is the kind of direction that a person currently supplies. In this project the LLM recognises such semantic conditions in a new scene, the rules derived from film state how performers use gaze under them, and the structural regularities serve as a measured prior for timing. Each semantic rule is a data-derived equivalent of a director's note. Because each rule is explicit, it can be checked on held-out films, supplied to the planner or to the realisation stage, and removed in an ablation to test whether viewers' reading of the scene depends on it.
 
-The proposed system has three stages. \emph{Context interpretation} identifies speakers, addressees, relationships and the dramatic situation from the dialogue and narrative. \emph{Gaze planning} writes a sparse, word-anchored gaze script, informed by the direction rules, that a creator can review and edit. \emph{Realisation} turns the script into coordinated eye, head and blink motion on a 3D rig, consistent with the given speech and facial expression. Throughout, \emph{gaze} denotes eye direction together with the head movement and blinks that accompany gaze shifts. Facial expression and lip-sync are inputs, supplied by an animator or by a speech-driven system such as JALI \citep{edwards2016jali}, and are not generated.
+The proposed system has three stages. \emph{Context interpretation} analyses the text at three levels: the story as a whole (characters, relationships, relative status and what each character knows), the story unit in which a line occurs (the scene's objectives and its beats) and the line itself (its addressee, referents and speech act), and records the semantic conditions that hold at each point. \emph{Gaze planning} writes a sparse, word-anchored gaze script, informed by the direction rules, that a creator can review and edit. \emph{Realisation} turns the script into coordinated eye, head and blink motion on a 3D rig, consistent with the given speech and facial expression. Throughout, \emph{gaze} denotes eye direction together with the head movement and blinks that accompany gaze shifts. Facial expression and lip-sync are inputs, supplied by an animator or by a speech-driven system such as JALI \citep{edwards2016jali}, and are not generated.
 
 \subsection{Changes since the Probationary Review}
 \label{sec:changes}
 
 The Probationary Review proposed a two-stage pipeline: a decision module predicting a gaze script from script, turn-taking and scene context, adapted with weakly supervised gaze proxies extracted from MovieNet and Condensed Movies, and a motion layer realising the script as eye, head and eyelid motion. The four objectives of that proposal remain the objectives of this project. Table~\ref{tab:probation} summarises what has changed and why. An intermediate version of this work extended the scope to facial expression; the pilot showed that facial actions cannot yet be measured reliably from film (Section~\ref{sec:prelim-oscardp}), and the scope has returned to gaze, with expression as an input.
 
-\begin{table}[h]
+\begin{table}[htbp]
 \centering
 \small
 \begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{0.2\textwidth}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X}
@@ -70,7 +70,7 @@ Evaluation & Ratings of naturalness and expressiveness against baselines & Force
 \subsection{Gaze as Communicative Behaviour}
 \label{sec:lit-gaze}
 
-Where and how long a person looks carries meaning in conversation. \citet{kendon1967functions} reported from recorded conversations that speakers tend to look away as they begin a long utterance and look back at the listener as they finish it, so that gaze helps to regulate turns. \citet{argyle1976gaze} extended this account to the social meanings of gaze and mutual gaze, such as intimacy and dominance. \citet{ruhland2015review} synthesised research across psychology, animation and virtual agents and argued that gaze is best treated as communicative behaviour, driven jointly by internal state, interaction structure and communicative goals, not as a geometric look-at operation.
+Where and how long a person looks carries meaning in conversation. \citet{kendon1967functions} reported from recorded conversations that speakers tend to look away as they begin a long utterance and look back at the listener as they finish it, so that gaze helps to regulate turns. \citet{argyle1976gaze} extended this account to the social meanings of gaze and mutual gaze, such as intimacy and dominance, and \citet{dovidio1982vdr} showed that observers attribute power to a person who looks relatively more while speaking than while listening. \citet{ruhland2015review} synthesised research across psychology, animation and virtual agents and argued that gaze is best treated as communicative behaviour, driven jointly by internal state, interaction structure and communicative goals, not as a geometric look-at operation.
 
 Two findings make gaze particularly important for performance. First, gaze and facial expression are interpreted together. \citet{adams2003gaze,adams2005gaze} found that direct gaze facilitates the recognition of approach-oriented emotions such as anger and joy, and averted gaze that of avoidance-oriented emotions such as fear and sadness. A gaze model that ignores the co-occurring expression can therefore produce gaze that contradicts it, and the same expression can support different readings with different gaze. Second, these meanings transfer to virtual characters. \citet{andrist2013aversion} timed the gaze aversions of virtual agents from recordings of human conversations, and agents that used them appeared to be thinking, elicited more disclosure and regulated turn-taking. \citet{lance2010expressive} varied the head and torso movement of a gaze shift so that the same shift expresses different emotions, and \citet{pejsa2013stylized} added performative gaze for stylised characters, relaxing exact alignment with the target as a stage actor does. Choosing a gaze target and its timing is therefore an acting choice with a social reading.
 
@@ -111,16 +111,16 @@ The review identifies three gaps.
 
 \section{Research Questions}
 
-\noindent\textbf{RQ1 --- Gaze planning:} How can an LLM plan a character's gaze, its targets, aversions, glances and their timing, from speech, a given facial expression, the dialogue and its narrative context, as an editable gaze script?
+\noindent\textbf{RQ1 --- Gaze planning:} How can an LLM plan a character's gaze, its targets, aversions, glances and their timing, from speech, a given facial expression and the dialogue, by recognising the semantic conditions of each line from the story, the story unit and the line itself, and express it as an editable gaze script?
 
 \medskip
-\noindent\textbf{RQ2 --- Film evidence as direction:} How can gaze behaviour measured in performed film scenes be distilled into explicit, testable direction rules, and can such rules replace the directorial input that a person otherwise supplies?
+\noindent\textbf{RQ2 --- Film evidence as direction:} How can gaze behaviour measured in performed film scenes be distilled into explicit, testable direction rules that link semantic conditions of a scene to gaze, and can such rules replace the directorial input that a person otherwise supplies?
 
 \medskip
 \noindent\textbf{RQ3 --- Realisation:} How can a gaze script be realised as coordinated eye, head and blink motion on a 3D rig, consistent with the given speech and facial expression?
 
 \medskip
-\noindent\textbf{RQ4 --- Evaluation:} To what extent does gaze planned with direction rules let viewers identify the intended dramatic situation, compared with gaze driven by speech alone, gaze planned by an LLM without rules and gaze authored by an animator, and how natural does it appear?
+\noindent\textbf{RQ4 --- Evaluation:} To what extent does gaze planned with direction rules let viewers identify the intended dramatic situation, compared with gaze driven by speech and structural regularities without an LLM, gaze planned by an LLM without rules and gaze authored by an animator, and how natural does it appear?
 
 \medskip
 \noindent RQ1 and RQ2 address the first two gaps, RQ3 the third, and RQ4 tests whether closing them changes what viewers perceive. The four questions correspond to the four objectives of the Probationary Review: representation, data, the two-stage framework and evaluation.
@@ -130,16 +130,36 @@ The review identifies three gaps.
 
 Figure~\ref{fig:framework} gives an overview. The inputs are of two kinds. The \emph{signals} are the speech audio, with its word-aligned transcript, and the facial expression of each character, given as rig-level affect states or control curves by an animator or by a speech-driven system such as JALI. The \emph{context} is the dialogue, the identities of the characters and, where available, their relationships, the relevant earlier events and their objectives in the scene, inferred from the screenplay or supplied by a creator, with an optional \emph{Acting Direction} stating the intended reading. The output is editable eye and head animation, with blinks, on the same rig.
 
+The context is analysed at three levels (Table~\ref{tab:levels}), because the semantic conditions on which gaze depends are visible at different scales: a character's status and secrets belong to the story, a change of tactic to the scene, and an addressee or referent to the line. Three constraints apply. First, the story level is computed only up to the current line, so that a character is never credited with knowledge of later events or of what only the audience knows; the pilot showed that an LLM makes exactly this error when given the whole story (Section~\ref{sec:prelim-oscardp}). Second, the story and unit levels are supplied as structured summaries, such as the character profiles and scene objectives that OscarDP already produces, rather than as the full screenplay. Third, in animation production the story level may be no more than a synopsis, so the planner must remain usable when it is thin; the levels are therefore also the steps of a context ablation (Section~\ref{sec:planning}). Speech and expression are aligned with the line level as signals, not as context.
+
+\begin{table}[htbp]
+\centering
+\small
+\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{0.17\textwidth}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}p{0.27\textwidth}}
+\toprule
+\textbf{Level} & \textbf{Extracted} & \textbf{Semantic conditions supported} \\
+\midrule
+Story & Character profiles; relationships and relative status; long-range objectives; secrets and what each character knows up to the current line & Status (S3); information state (S4); concealment (S6) \\
+\addlinespace
+Story unit (scene and its beats) & Each character's objective in the scene; tactics; beat boundaries; information revealed in the scene & Tactic change (S5); information state (S4); concealment (S6) \\
+\addlinespace
+Line & Addressee; persons and objects referred to and present; speech act (question, accusation, admission) & Reference (S1); addressee (S2); trigger words for listener reactions \\
+\bottomrule
+\end{tabularx}
+\caption{Levels of text analysis and the semantic conditions of Table~\ref{tab:rules} that each level supports.}
+\label{tab:levels}
+\end{table}
+
 \begin{figure}[t]
 \centering
 \includegraphics[width=\textwidth]{figures/framework_overview.pdf}
-\caption{(a) The proposed system. Speech and facial expression are input signals; dialogue and narrative are context. The planner writes a gaze script, informed by direction rules derived from the OscarDP film data, which the creator can review and edit; timing rules also parameterise the realisation stage. (b) An illustrative script for one line. Expression is given (grey); each gaze event names a character and a target and is anchored to a word.}
+\caption{(a) The proposed system. Speech and facial expression are input signals; dialogue and narrative are context. The planner writes a gaze script, informed by semantic direction rules derived from the OscarDP film data, which the creator can review and edit; structural rules parameterise the realisation stage. (b) An illustrative script for one line. Expression is given (grey); each gaze event names a character and a target and is anchored to a word.}
 \label{fig:framework}
 \end{figure}
 
-A planning model writes a \emph{gaze script}. The script is sparse: it records the moments at which a character's gaze changes, not a direction for every frame, and gaze between two changes is held. An initial state gives each character's starting target, and each later event is anchored to a word of the dialogue. Table~\ref{tab:vocab} gives the vocabulary, which is the one already used by the NarrativeGaze prototype with the aversion directions reduced to those that can be distinguished in film (Section~\ref{sec:dataset}). A short interpretation may be attached to a beat where it helps the creator, but is not required for execution.
+A planning model writes a \emph{gaze script}. The script is sparse: it records the moments at which a character's gaze changes, not a direction for every frame, and gaze between two changes is held. An initial state gives each character's starting target, and each later event is anchored to a word of the dialogue. Table~\ref{tab:vocab} gives the vocabulary, which is the one already used by the NarrativeGaze prototype with the aversion directions reduced to those that can be distinguished in film (Section~\ref{sec:dataset}). With each beat, the planner records the semantic conditions it has recognised, such as the addressee, the referents, the tactic and any change in what a character knows, so that the creator can see why a gaze change was proposed and correct the reading rather than the motion, and so that the recognition of conditions can be evaluated separately from the gaze.
 
-\begin{table}[h]
+\begin{table}[htbp]
 \centering
 \small
 \begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{0.2\textwidth}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}p{0.3\textwidth}}
@@ -161,7 +181,7 @@ Supporting head gesture & Nod, shake or tilt, mainly while listening & Anchor wo
 \label{tab:vocab}
 \end{table}
 
-The script specifies \emph{what} each character looks at and \emph{at which word}, but not the precise timing within that word, the duration of a glance or the division of a shift between eyes and head. These are set at realisation, partly from the timing rules of Section~\ref{sec:rules}, such as how far the eyes lead the addressed word and how long a listener's glance away lasts. This division lets the LLM make the categorical decision, which it can explain and the creator can edit, while measured timing comes from the data. The realisation stage maps each semantic target to a look-at pose calibrated in the current shot, as in the prototype, so that the script does not depend on camera or staging.
+The script specifies \emph{what} each character looks at and \emph{at which word}, but not the precise timing within that word, the duration of a glance or the division of a shift between eyes and head. These are set at realisation, partly from the structural rules of Section~\ref{sec:rules}, such as how far the eyes lead the addressed word and how long a listener's glance away lasts. This division lets the LLM make the categorical decision, which it can explain and the creator can edit, while measured timing comes from the data. The realisation stage maps each semantic target to a look-at pose calibrated in the current shot, as in the prototype, so that the script does not depend on camera or staging.
 
 \section{Research Methodology}
 
@@ -176,7 +196,7 @@ Visual material is limited to scene clips released by the film's distributor or 
 
 \paragraph{Annotation scheme.} Each sequence is annotated in three layers (Table~\ref{tab:labels}), each with a defined source.
 
-\begin{table}[h]
+\begin{table}[htbp]
 \centering
 \small
 \begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{0.16\textwidth}>{\raggedright\arraybackslash}p{0.2\textwidth}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}p{0.16\textwidth}}
@@ -193,6 +213,7 @@ Visual material is limited to scene clips released by the film's distributor or 
  & Turn position & Before turn; turn start; mid-turn; turn end & Transcript \\
  & Shot & Scale; reaction shot or not & Machine; checked \\
  & Affect & The closed affect vocabulary of the rig used at inference & Interpreted; reviewed \\
+ & Semantic condition (per line and beat) & Addressee; referents present in the scene; relative status; information state (new, threatening or concealed information); tactic; beat boundary & Interpreted from the three levels of text; reviewed \\
 \addlinespace
 3. Function & Gaze function (multi-label) & Turn regulation; cognitive aversion (planning, recall); monitoring the partner; reference to an object or person; avoidance (concealment, shame, submission); engagement or confrontation (intimacy, dominance, pressure); unclear & Interpreted; reviewed; second annotator on a sample \\
 \bottomrule
@@ -203,57 +224,61 @@ Visual material is limited to scene clips released by the film's distributor or 
 
 Three decisions in this scheme need explanation. First, the aversion directions are reduced from the eight of the prototype to four plus \texttt{UNFOCUSED}, because in close-ups looking down at a table and looking at a person opposite differ by only 10--20$^\circ$ and are sometimes confused (Section~\ref{sec:prelim-oscardp}). The final set will be fixed by agreement between annotators. Eye closure is not a gaze target: it belongs to the expression, which is an input.
 
-Second, affect is recorded as a \emph{condition} under which gaze occurs, not as a label of the gaze itself. A look away is not labelled ``shame''; the dataset records that a look away occurred while the character's apparent affect was shame. This keeps the measured layer free of interpretation and allows rules of the form ``under this affect, this gaze behaviour is more frequent'', which corresponds to the gaze--expression interaction of \citet{adams2005gaze}. The affect vocabulary is that of the rig used at inference, so that the condition in the data and the input at inference are written in the same terms. There is an asymmetry: at inference the expression is known exactly, whereas in film it is an interpreted and reviewed label, because facial actions cannot yet be measured reliably in this footage. Rules that depend on affect are therefore derived only where the data support them, and the main rules are conditioned on conversational role and turn position, which are measured.
+Second, affect is recorded as a \emph{condition} under which gaze occurs, not as a label of the gaze itself. A look away is not labelled ``shame''; the dataset records that a look away occurred while the character's apparent affect was shame. This keeps the measured layer free of interpretation and allows rules of the form ``under this affect, this gaze behaviour is more frequent'', which corresponds to the gaze--expression interaction of \citet{adams2005gaze}. The affect vocabulary is that of the rig used at inference, so that the condition in the data and the input at inference are written in the same terms. There is an asymmetry: at inference the expression is known exactly, whereas in film it is an interpreted and reviewed label, because facial actions cannot yet be measured reliably in this footage. Rules that depend on affect are therefore derived only where the data support them.
 
 Third, the function layer is the link between narrative and gaze. It is multi-label because one look can serve two functions, and it includes \emph{unclear}. The categories follow the functions identified in the literature reviewed in Section~\ref{sec:lit-gaze}. Function labels are interpretive, so a second annotator labels a sample of sequences and agreement is reported (Cohen's $\kappa$, \citealp{cohen1960kappa}); disagreements are used to revise the guide.
+
+Fourth, the semantic conditions are recorded per line and per beat, not per gaze event, from the three levels of text analysis and with human review. Recording them independently of the gaze lets a rule compare gaze under a condition with gaze outside it, for example how often a speaker looks at a person or object that the line names, compared with lines that name nothing present. The conditions are interpreted, so a sample is double-coded as for the function layer.
 
 \paragraph{Editing and copyright.} Because edited footage combines performance with cutting and camera placement (Section~\ref{sec:lit-acting}), timing statistics such as hold duration are computed only within continuous shots, and an interval ended by a cut is treated as censored rather than as a completed duration. Screenplays, subtitles and clips remain under copyright. The project has ethics approval from Bournemouth University, and copies are made under the UK exception for computational analysis for non-commercial research (Copyright, Designs and Patents Act 1988, s.29A), which requires lawful access; visual material is therefore limited to clips published by the rights holder or its licensed channel, no full film is copied and no protection measure is circumvented. Copies stay on access-controlled university storage. The project releases code, the annotation guide and time-coded labels that refer to clips by URL and time, not video, frames, screenplays or subtitles. Single frames in figures are used as quotation for criticism and review (s.30). The procedure will be confirmed with the University's copyright officer before the visual layer is extended.
 
 \subsection{From Film Data to Direction Rules}
 \label{sec:rules}
 
-A \emph{direction rule} has three parts: a condition (for example, the character is speaking and at the start of a turn), a measured gaze statistic under that condition (for example, the share of time spent looking away, or the distribution of hold durations), and a form in which it is supplied to the system, either as a note in the planner's prompt or as a parameter of the realisation stage. Table~\ref{tab:rules} lists the candidate rules, grouped into four families, with the first evidence from the pilot.
+A \emph{direction rule} has three parts: a condition, a measured gaze statistic under that condition, and a form in which it is supplied to the system, either as a note in the planner's prompt or as a parameter of the realisation stage. Table~\ref{tab:rules} lists the candidate rules in two groups. \emph{Structural} rules (T) are conditioned on conversational role, turn position and timing, which the transcript and speech provide. \emph{Semantic} rules (S) are conditioned on the meaning of the line and the situation, which must be recognised from the three levels of text analysis.
 
-\begin{table}[h]
+\begin{table}[htbp]
 \centering
 \small
-\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{0.05\textwidth}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}p{0.27\textwidth}>{\raggedright\arraybackslash}p{0.15\textwidth}}
+\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{0.05\textwidth}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}p{0.27\textwidth}>{\raggedright\arraybackslash}p{0.13\textwidth}}
 \toprule
 \textbf{Rule} & \textbf{Condition $\rightarrow$ statistic} & \textbf{Pilot evidence (\texttt{seq\_006})} & \textbf{Used by} \\
 \midrule
-\multicolumn{4}{l}{\emph{Role and turn}} \\
-R1 & Speaking vs listening $\rightarrow$ share of time looking away & Teddy: 48\% speaking, 22\% listening & Planner \\
-R2 & Turn start and turn end $\rightarrow$ probability of looking away and of returning to the partner & Not yet tested; prediction from \citet{kendon1967functions} & Planner \\
+\multicolumn{4}{l}{\emph{Semantic: require reading the story, the scene and the line}} \\
+S1 & The line names a person or object present $\rightarrow$ probability and timing of a glance at it, compared with lines that name nothing present & -- & Planner \\
+S2 & Addressee among three or more characters $\rightarrow$ share of gaze to the addressee and to side participants; lead of the look before the address & Michelle's eyes land on Don 0.5\,s before ``Or you'' & Planner \\
+S3 & Relative status $\rightarrow$ looking while speaking vs while listening (visual dominance, \citealp{dovidio1982vdr}) & -- & Planner \\
+S4 & A listener receives new, threatening or concealed information $\rightarrow$ gaze change after the trigger word; no looks that require knowledge the character lacks & LLM readings credited characters with the analyst's knowledge & Planner \\
+S5 & Beat boundary (change of tactic) vs within a beat $\rightarrow$ probability of a gaze shift & -- & Planner \\
+S6 & The character is concealing (scene objective) $\rightarrow$ aversion and holding on the critical words & -- & Planner \\
 \addlinespace
-\multicolumn{4}{l}{\emph{Timing}} \\
-R3 & Addressing a new person $\rightarrow$ lead of eye landing before the addressed word & Michelle's eyes land on Don 0.5\,s before ``Or you'' & Realisation \\
-R4 & Listener after a trigger word $\rightarrow$ reaction latency of a gaze change & -- & Realisation \\
-\addlinespace
-\multicolumn{4}{l}{\emph{Duration}} \\
-R5 & Role and target $\rightarrow$ distribution of hold and glance durations (censored at cuts) & -- & Realisation; planner \\
-\addlinespace
-\multicolumn{4}{l}{\emph{Interaction}} \\
-R6 & Two characters in view $\rightarrow$ share of mutual gaze; who breaks it & 10.1 of 17.9\,s mutual gaze & Planner \\
-R7 & One character looks at a third $\rightarrow$ probability and lag of the other following & Michelle follows Teddy after 0.92\,s & Planner; realisation \\
-\addlinespace
-\multicolumn{4}{l}{\emph{Affect-conditioned (only where data suffice)}} \\
-R8 & Given affect $\rightarrow$ shift of R1 and R5 & -- & Planner \\
+\multicolumn{4}{l}{\emph{Structural: computable from turns and timing alone}} \\
+T1 & Speaking vs listening $\rightarrow$ share of time looking away & Teddy: 48\% speaking, 22\% listening & Realisation; C1 \\
+T2 & Turn start and turn end $\rightarrow$ probability of looking away and of returning to the partner & Prediction from \citet{kendon1967functions} & Realisation; C1 \\
+T3 & Gaze shift with an anchor word $\rightarrow$ lead of eye landing before the word & 0.5\,s (as S2) & Realisation \\
+T4 & Listener after a trigger word $\rightarrow$ reaction latency & -- & Realisation \\
+T5 & Role and target $\rightarrow$ distribution of hold and glance durations (censored at cuts) & -- & Realisation \\
+T6 & Two characters in view $\rightarrow$ share of mutual gaze; who breaks it & 10.1 of 17.9\,s mutual gaze & Realisation; C1 \\
+T7 & One character looks at a third $\rightarrow$ probability and lag of the other following & Michelle follows Teddy after 0.92\,s & Realisation \\
+T8 & Given affect (input) $\rightarrow$ shift of T1 and T5; only where data suffice & -- & Realisation \\
 \bottomrule
 \end{tabularx}
-\caption{Candidate direction rules. Pilot values come from one sequence and are descriptive; they show that each statistic can be measured, not its value in general.}
+\caption{Candidate direction rules. Pilot values come from one sequence and are descriptive; they show that each statistic can be measured, not its value in general. C1 is the no-LLM baseline of Study~2.}
 \label{tab:rules}
 \end{table}
 
-Rules are derived on development films and checked on held-out films. Each rule is estimated with an interval, and with films and performers as grouping factors, so that a rule driven by one actor or one film is detected. Hold durations are estimated with survival methods \citep{kaplan1958km}, because many holds are ended by a cut. A rule is kept only if its direction holds on the held-out films. Where a rule from conversation research, such as Kendon's turn-start aversion, does not hold for performed dialogue, that is itself a finding.
+The two groups play different roles. Structural rules are measured more reliably, but they are not where the acting decision lies: they can be computed and applied without understanding the dialogue, and they are therefore given both to the realisation stage and to the baseline that uses no LLM (Section~\ref{sec:evaluation}). Semantic rules are where the project's claim rests. They rest on interpreted condition labels and smaller samples, so they will be few, and the expectation is that only some of them will hold on held-out films. S6 shows why they are needed: the general knowledge of an LLM links concealment to averted gaze, a belief that is widespread, whereas a meta-analysis of deception research found gaze aversion an unreliable cue to lying \citep{depaulo2003cues}. Whether screen actors play concealment with the stereotype or against it is an empirical question that the data can settle and the LLM cannot.
 
-Rules reach the system in two ways. Rules about \emph{what} to look at and \emph{when} in the dialogue (R1, R2, R6, R7, R8) are written as short natural-language notes with their values and given to the planner with the scene, in the place where a director's notes or S$^3$'s tags would otherwise be. Rules about timing and duration (R3--R5) parameterise the realisation stage directly, because they concern sub-word timing that the planner does not specify and that an LLM is least able to estimate. This turns the data into direction through a defined procedure, and each rule family can be removed independently to test its contribution (Section~\ref{sec:evaluation}).
+Rules are derived on development films and checked on held-out films. Each rule is estimated with an interval, and with films and performers as grouping factors, so that a rule driven by one actor or one film is detected. Hold durations are estimated with survival methods \citep{kaplan1958km}, because many holds are ended by a cut. Each semantic rule is reported with the number of lines or beats on which it rests. A rule is kept only if its direction holds on the held-out films; where a rule from conversation research, such as Kendon's turn-start aversion, does not hold for performed dialogue, that is itself a finding.
+
+Semantic rules are written as short natural-language notes with their values and given to the planner with the scene, in the place where a director's notes or S$^3$'s tags would otherwise be; the planner decides whether each condition holds and applies the corresponding tendency. Structural rules parameterise the realisation stage directly, because they concern sub-word timing that the planner does not specify and that an LLM is least able to estimate. Each rule can be removed independently to test its contribution (Section~\ref{sec:evaluation}).
 
 \subsection{Gaze Planning}
 \label{sec:planning}
 
-The planner extends NarrativeGaze (Section~\ref{sec:prelim-gaze}). A pretrained LLM receives the dialogue with word identifiers, the speaker turns, the given affect of each character over time, the available narrative context and the script schema, and returns an initial state and sparse gaze events. Output is validated against the vocabulary and the word anchors before it is shown to the creator. Where the dialogue is ambiguous, the planner can propose more than one reading, for example an outwardly calm reply played as reassurance or as concealment, and the creator chooses before motion is generated.
+The planner extends NarrativeGaze (Section~\ref{sec:prelim-gaze}). A pretrained LLM receives the three levels of context (a summary of the story up to the current scene, the scene with its objectives and beats, and the lines with word identifiers), the speaker turns, the given affect of each character over time and the script schema. It returns, for each beat, the semantic conditions it has recognised, together with an initial state and sparse gaze events. Output is validated against the vocabulary and the word anchors before it is shown to the creator. Where the dialogue is ambiguous, the planner can propose more than one reading, for example an outwardly calm reply played as reassurance or as concealment, and the creator chooses before motion is generated.
 
-The planning conditions add information step by step: dialogue only; dialogue with narrative context; with the given expression; and with the direction rules. Two controls separate the content of the rules from their presence. In the first, rules with permuted values (for example, the speaker and listener values of R1 exchanged) are supplied in the same format. In the second, the rules are replaced by the same number of retrieved film examples written in the script vocabulary, which compares explicit rules with examples as a way of supplying the same evidence. All conditions are repeated with at least two LLMs from different families, so that the findings do not depend on one model. Fine-tuning a smaller open model on the automatically labelled gaze events, the route proposed in the Probationary Review, is retained as a secondary question once the dataset reaches its minimum target.
+Two sets of planning conditions are compared. The \emph{context conditions} add the levels of text analysis step by step: the line only; with the story unit; and with the story as a whole. Each is evaluated by whether the semantic conditions the planner recognises agree with the reviewed labels, which shows which conditions depend on which level of context and how the planner degrades when the story level is thin. The \emph{rule conditions} then add the semantic rules to the full context. Two controls separate the content of the rules from their presence. In the first, rules with permuted values (for example, the values of S3 for the higher- and lower-status character exchanged) are supplied in the same format. In the second, the rules are replaced by the same number of retrieved film examples written in the script vocabulary, which compares explicit rules with examples as a way of supplying the same evidence. All conditions are repeated with at least two LLMs from different families, so that the findings do not depend on one model. Fine-tuning a smaller open model on the automatically labelled gaze events, the route proposed in the Probationary Review, is retained as a secondary question once the dataset reaches its minimum target.
 
 \subsection{Gaze Realisation}
 \label{sec:realisation}
@@ -262,7 +287,7 @@ The realisation stage turns the script into eye, head and eyelid motion on the r
 
 \begin{itemize}
 \item \textbf{Eye--head allocation.} Each gaze shift is divided between eyes and head according to the angle to the target, not executed as a fixed look-at. In the pilot, the head turned a median of only 3.9$^\circ$ in shifts between nearby interlocutors, so small shifts are carried mainly by the eyes.
-\item \textbf{Timing.} Onsets, glance durations and listener latencies come from rules R3--R5, with the anchor word as the reference point.
+\item \textbf{Timing.} Onsets, glance durations and listener latencies come from the structural rules T3--T5, with the anchor word as the reference point.
 \item \textbf{Blinks and eyelids over the given expression.} Blinks are generated at gaze shifts and at a baseline rate, and the upper lid follows vertical gaze, but both are added on top of the eyelid state of the given expression: a blink is not added while the expression closes the eyes, and an expression's narrowing of the eyes is preserved through a gaze shift.
 \item \textbf{Speech-related head motion.} Head activity is set per line, not as beats: in the pilot, Michelle's head moved at 11.3$^\circ$/s while speaking and 4.1$^\circ$/s while silent, but short movements fell on stressed syllables no more often than chance. Listener head gestures from the script are added as discrete events.
 \end{itemize}
@@ -274,7 +299,7 @@ The baseline is the prototype's execution, which applies calibrated look-at pose
 
 Three strands of work have been completed (Table~\ref{tab:prelim}): NarrativeGaze, the LLM gaze planner; a prototype that compiles performance plans to animation in Maya and was evaluated with animators; and OscarDP, the pipeline that builds the film gaze dataset.
 
-\begin{table}[h]
+\begin{table}[htbp]
 \centering
 \small
 \begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{0.17\textwidth}>{\raggedright\arraybackslash}p{0.24\textwidth}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}p{0.17\textwidth}}
@@ -313,7 +338,7 @@ Two findings of the prototype bear directly on the present scope. Participants r
 
 OscarDP has been implemented as seven stages (Table~\ref{tab:oscardp}). The first two run on the whole text corpus and Stages 03--04 on one film; the sequence-level stages have been run end to end on one pilot sequence and in part on two further sequences from the same film. Every stage writes a separate output that references stable upstream identifiers, and machine output, LLM proposals and human-verified labels carry distinct status fields.
 
-\begin{table}[h]
+\begin{table}[htbp]
 \centering
 \small
 \begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{0.25\textwidth}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}p{0.25\textwidth}}
@@ -348,14 +373,14 @@ OscarDP has been implemented as seven stages (Table~\ref{tab:oscardp}). The firs
 
 \paragraph{Eye--head coordination and speech.} For the 18 labelled shifts with usable head data, the eyes lead and the head turns a median of only 3.9$^\circ$; the shifts divide evenly between eyes only, head completed at landing, and head still moving after landing. Within holds, Michelle's head moves at 11.3$^\circ$/s while speaking and 4.1$^\circ$/s while silent. Of 71 classified head movements, 31 are gaze-driven turns, 26 are nods, shakes or tilts, and only 2 are speech beats; short movements during speech fall near stressed syllables no more often than chance (2 of 16, against 0.13 expected).
 
-\paragraph{Gaze by role and interaction.} Splitting the human labels by who is speaking shows role-dependent behaviour: Teddy looks away 48\% of the time while speaking and 22\% while listening. Gaze can lead speech: Michelle's eyes land on Don 0.5\,s before she addresses him (Figure~\ref{fig:case215}). In the one two-person shot, the two characters hold mutual gaze for 10.1 of 17.9\,s and briefly share attention on Don: Teddy turns to him first and Michelle follows 0.92\,s later (Figure~\ref{fig:case222}). These are the first values of rules R1, R3, R6 and R7 (Table~\ref{tab:rules}); they come from one sequence, and rates computed from less than 10\,s of labels are treated as unstable.
+\paragraph{Gaze by role and interaction.} Splitting the human labels by who is speaking shows role-dependent behaviour: Teddy looks away 48\% of the time while speaking and 22\% while listening. Gaze can lead speech: Michelle's eyes land on Don 0.5\,s before she addresses him (Figure~\ref{fig:case215}). In the one two-person shot, the two characters hold mutual gaze for 10.1 of 17.9\,s and briefly share attention on Don: Teddy turns to him first and Michelle follows 0.92\,s later (Figure~\ref{fig:case222}). These are the first values of the structural rules T1, T3, T6 and T7 and, for the look that precedes an address, of the semantic rule S2 (Table~\ref{tab:rules}); they come from one sequence, and rates computed from less than 10\,s of labels are treated as unstable.
 
 \begin{figure}[htbp]
 \centering
 \begin{subfigure}{\textwidth}
   \centering
   \includegraphics[width=0.78\textwidth]{figures/seq006_case215.pdf}
-  \caption{Shot 215: the eyes reach the addressee before the words do (rule R3).}
+  \caption{Shot 215: the eyes reach the addressee before the words do (rules S2 and T3).}
   \label{fig:case215}
 \end{subfigure}
 
@@ -363,7 +388,7 @@ OscarDP has been implemented as seven stages (Table~\ref{tab:oscardp}). The firs
 \begin{subfigure}{\textwidth}
   \centering
   \includegraphics[width=0.78\textwidth]{figures/seq006_case222.pdf}
-  \caption{Shot 222: gaze following and joint attention between two listeners (rule R7).}
+  \caption{Shot 222: gaze following and joint attention between two listeners (rule T7).}
   \label{fig:case222}
 \end{subfigure}
 \caption{Two close-ups from \texttt{seq\_006}, with dialogue, human gaze labels (colour = target, as in Figure~\ref{fig:seq006}) and the relevant machine measurement.}
@@ -388,7 +413,7 @@ On sequences with human labels, gaze-target inference is evaluated by the share 
 
 \subsection{Planning and Motion}
 
-Each generated script is checked for invalid targets, malformed events and redundant changes, and for \emph{rule compliance}, that is, whether, over a set of held-out scenes, the planner given the rules reproduces the rule statistics, such as the speaker--listener difference in aversion, more closely than the planner without them. This shows whether the rules are followed, not whether they improve the performance; that is tested perceptually. Expert animators also compare scripts pairwise for fit to the scene and to the characters' objectives, analysed with a Bradley--Terry model \citep{bradley1952rank}.
+Each generated script is checked for invalid targets, malformed events and redundant changes, and for \emph{rule compliance}, that is, whether, over a set of held-out scenes, the planner given the rules reproduces the rule statistics, such as the share of glances at persons or objects that a line names, more closely than the planner without them. This shows whether the rules are followed, not whether they improve the performance; that is tested perceptually. The semantic conditions that the planner records are compared with the reviewed labels for each level of context, which evaluates the LLM's reading of the scene separately from the gaze it proposes. Expert animators also compare scripts pairwise for fit to the scene and to the characters' objectives, analysed with a Bradley--Terry model \citep{bradley1952rank}.
 
 Motion is evaluated with measures defined for rig-level gaze without paired ground truth: angular error to the calibrated target; onset and duration error against the script anchors and timing rules; unintended target switches within a hold; peak angular velocity and jerk; the share of large shifts that recruit the head; and violations of the given expression, such as a blink added while the expression closes the eyes.
 
@@ -401,14 +426,14 @@ Three studies test the claims of the project. In all of them the character, rig,
 \paragraph{Study 2: intention identification (main study).} One line of dialogue, with fixed speech and expression, is placed in two or three dramatic situations, for example concealment, reassurance and confrontation, and gaze is generated for each. Viewers watch a clip and choose the situation for which it was generated, or \emph{cannot tell}. Accuracy above chance shows that gaze communicates the situation; because the measure concerns communication, it accommodates more than one valid performance. Five conditions are compared:
 \begin{itemize}
 \item \textbf{C0 fixed gaze:} the character looks at the partner throughout (lower bound);
-\item \textbf{C1 speech-driven:} an S$^3$-inspired executor driven by speech and scene without directorial tags;
+\item \textbf{C1 structure only, no LLM:} an S$^3$-inspired executor driven by speech and scene, with the film-derived structural rules (T1--T7) but no reading of the dialogue;
 \item \textbf{C2 LLM without rules:} the NarrativeGaze planner with full context;
 \item \textbf{C3 LLM with direction rules:} the proposed method;
 \item \textbf{C4 animator-authored:} a gaze script written by an animator with the same context (reference upper bound).
 \end{itemize}
-The key comparisons are C3 against C2, which tests whether the film-derived rules improve the LLM's direction, and C3 against C4, which tests whether they approach the direction a person supplies; the latter is analysed as non-inferiority within a margin fixed in the pre-registration. C1 and C0 locate both against existing automatic gaze. Where staging allows, a further reference condition re-enacts the gaze timeline labelled in the film on the 3D character with re-recorded lines, testing whether film gaze remains legible on an animated character. Viewers also compare conditions pairwise for naturalness.
+The key comparisons are C3 against C1, which tests whether reading the story is needed at all: if C3 does not outperform gaze driven by turns and timing alone, the LLM adds nothing that viewers can see; C3 against C2, which tests whether the film-derived rules improve the LLM's direction, and C3 against C4, which tests whether they approach the direction a person supplies; the latter is analysed as non-inferiority within a margin fixed in the pre-registration. C0 is the lower bound. Where staging allows, a further reference condition re-enacts the gaze timeline labelled in the film on the 3D character with re-recorded lines, testing whether film gaze remains legible on an animated character. Viewers also compare conditions pairwise for naturalness.
 
-\paragraph{Study 3: rule ablation.} On a subset of scenes, the full rule set is compared with versions from which one family (role and turn, timing, duration, interaction) is removed. A drop in identification accuracy or naturalness when a family is removed is evidence that it contributes to what viewers read; no drop means that it can be omitted. This study is what makes each rule testable rather than a prompt detail.
+\paragraph{Study 3: rule ablation.} On a subset of scenes, the full rule set is compared with versions from which one group of semantic rules (reference and addressee, S1--S2; status, S3; information state and tactic, S4--S5; concealment, S6) is removed, with the structural rules held fixed. A drop in identification accuracy or naturalness when a family is removed is evidence that it contributes to what viewers read; no drop means that it can be omitted. This study is what makes each rule testable rather than a prompt detail.
 
 The authoring workflow has already been evaluated (Section~\ref{sec:prelim-prototype}), so no further editing study is planned; editability is checked quantitatively, by whether a local script edit leaves unrelated intervals unchanged.
 
@@ -453,9 +478,11 @@ Cross-shot gaze-target inference proves unreliable. & Targets are scored against
 \addlinespace
 Rules do not hold across films, or are driven by a few performers. & Rules are estimated with films and performers as grouping factors and kept only if they hold on held-out films; the rule families that fail are reported as findings about performed dialogue. \\
 \addlinespace
+Semantic rules show no reliable effect, or too few lines carry each condition. & The semantic rules are few and specified in advance; each is reported with its sample; a rule that fails on held-out films is reported as a finding; the comparison of C3 with the structure-only baseline C1 is reported whatever its outcome. \\
+\addlinespace
 Circularity between the data and the evaluation. & Rules are derived on development films; planning and perception studies use held-out films and newly written scenes; the reviewed interpretations are not given to the planner at test time. \\
 \addlinespace
-Affect labels from film are unreliable. & Affect is a reviewed condition, not a measured one, and affect-conditioned rules (R8) are derived only where the data suffice; the main rules depend on measured role and turn structure. \\
+Affect labels from film are unreliable. & Affect is a reviewed condition, not a measured one, and affect-conditioned rules (T8) are derived only where the data suffice. \\
 \addlinespace
 Gaze differences are too small for viewers to detect. & Study 1 tests the premise first; scenes are chosen so that the dialogue underdetermines the performance; forced-choice identification and pairwise comparison replace absolute ratings; sample size follows a power analysis. \\
 \addlinespace
@@ -472,7 +499,7 @@ Copyright restricts use and release. & Copies are made under s.29A from clips pu
 
 \section{Expected Contributions \& Conclusion}
 
-The research aims to contribute (1) a method and dataset for recovering who looks at whom, and when, in edited film dialogue, where the target is often off-screen, with an annotation scheme that separates measured gaze, the conditions under which it occurs and its interpreted function; (2) a procedure for distilling such measurements into explicit direction rules, validated on held-out films, together with findings on which conversational gaze patterns hold in performed screen dialogue; (3) a gaze planner and realisation stage that use these rules in place of human directorial input and complete a given facial expression with coordinated eye, head and blink motion; and (4) perceptual evidence, with expression held constant, on whether gaze planned with film-derived direction lets viewers identify a character's dramatic situation, and which rules contribute to it.
+The research aims to contribute (1) a method and dataset for recovering who looks at whom, and when, in edited film dialogue, where the target is often off-screen, with an annotation scheme that separates measured gaze, the conditions under which it occurs and its interpreted function; (2) a procedure for distilling such measurements into explicit direction rules, validated on held-out films, separating structural regularities from semantic ones, together with findings on which semantic conditions of a scene, such as reference, addressee, status, information state and concealment, shape performers' gaze on screen; (3) a gaze planner that recognises these conditions from the story, the story unit and the line, uses the rules in place of human directorial input, and a realisation stage that completes a given facial expression with coordinated eye, head and blink motion; and (4) perceptual evidence, with expression held constant, on whether gaze planned with film-derived direction lets viewers identify a character's dramatic situation, and which rules contribute to it.
 
 The wider aim is to give animators a gaze performance that already carries a director's reading of the scene, grounded in how actors use their eyes on screen and open to revision. NarrativeGaze has shown that an LLM can propose such gaze and that animators will work with it; the remaining work supplies the direction that the model lacks from evidence, and tests whether audiences can see the difference.
 
