@@ -1,0 +1,88 @@
+\documentclass[border=3pt]{standalone}
+\usepackage[T1]{fontenc}
+\usepackage[scaled=0.92]{helvet}
+\renewcommand{\familydefault}{\sfdefault}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,calc,fit}
+\definecolor{sam}{HTML}{2F7ED8}
+\definecolor{dana}{HTML}{F07A2E}
+\definecolor{dir}{HTML}{B5B5B5}
+\definecolor{box}{HTML}{F3F3F3}
+\definecolor{edge}{HTML}{6E6E6E}
+\definecolor{data}{HTML}{E8F1FB}
+\begin{document}
+\hyphenpenalty=10000 \exhyphenpenalty=10000
+\begin{tikzpicture}[
+  font=\footnotesize,
+  stage/.style={draw=edge, fill=box, rounded corners=2pt, align=center, minimum height=1.75cm, text width=#1, inner sep=3pt},
+  stage/.default=2.55cm,
+  arr/.style={-{Latex[length=2mm]}, draw=edge, line width=0.6pt},
+  lbl/.style={font=\scriptsize, align=center, text=black!75}
+]
+% ---------------- (a) pipeline ----------------
+\node[anchor=west, font=\small\bfseries] at (0,3.0) {(a) System overview};
+\node[stage=2.35cm, minimum height=2.2cm] (in) at (1.2,0.9) {\textbf{Inputs}\\[2pt] dialogue script\\ speech audio\\ character and\\ scene context\\ \emph{optional:}\\ acting direction};
+\node[stage] (s1) at (4.35,0.9) {\textbf{1 Narrative\\ interpretation}\\[2pt] objectives,\\ relationships,\\ beats, provisional\\ tactics};
+\node[stage=2.9cm, line width=1pt] (s2) at (7.75,0.9) {\textbf{2 Performance planning}\\ (LLM)\\[2pt] sparse, word-anchored events in gaze, face and head (Table~1)};
+\node[stage] (s3) at (11.15,0.9) {\textbf{3 Realisation}\\[2pt] rig control,\\ lip-sync,\\ joint coordination};
+\node[stage=2.15cm] (out) at (14.3,0.9) {\textbf{Editable 3D\\ performance}\\[2pt] rig curves and keyframes};
+\draw[arr] (in) -- (s1);
+\draw[arr] (s1) -- (s2);
+\draw[arr] (s2) -- (s3);
+\draw[arr] (s3) -- (out);
+% creator loop
+\node[lbl, font=\scriptsize\bfseries] (cr) at (7.75,3.0) {Creator};
+\draw[arr, dashed, {Latex[length=2mm]}-{Latex[length=2mm]}] (cr.south) -- node[right, lbl, xshift=1pt]{choose a reading, edit events} (s2.north);
+% dataset
+\node[draw=sam!70, fill=data, rounded corners=2pt, align=center, text width=7.4cm, minimum height=1.1cm] (db) at (6.05,-1.35)
+  {\textbf{OscarDP acting performance dataset} (film clips)\\[1pt]
+   Interpreted layer: objectives, beats, tactics\quad$\leftrightarrow$\quad Observed layer: gaze, facial actions, head, timing};
+\draw[arr] (s1.south) -- ($(s1.south)!0.5!(s1.south |- db.north)$) node[left, lbl, xshift=-1pt]{query: objective,\\ tactic, role} -- (s1.south |- db.north);
+\draw[arr] (s2.south |- db.north) -- node[right, lbl, xshift=1pt]{retrieved\\ film examples} (s2.south);
+
+% ---------------- (b) plan example ----------------
+\begin{scope}[yshift=-3.0cm]
+\node[anchor=west, font=\small\bfseries] at (0,0) {(b) Example plan for one line (illustrative)};
+\def\top{-0.65}
+% words
+\foreach \w/\x in {I/3.2, checked/4.3, it/5.3, twice\,---/6.35, are/8.1, you/9.0, sure/9.95, it's/10.95, gone?/12.0}{
+  \node[font=\footnotesize\bfseries, text=sam] at (\x,\top) {\w};
+}
+\node[anchor=east, font=\scriptsize] at (2.5,\top) {Sam speaks};
+% lanes
+\foreach \lane/\y in {Sam gaze/-1.25, Sam face/-1.85, Sam head/-2.45, Dana gaze/-3.05, Dana face/-3.65}{
+  \node[anchor=east, font=\scriptsize] at (2.5,\y) {\lane};
+  \draw[black!12] (2.65,\y-0.27) -- (15.7,\y-0.27);
+}
+% anchors
+\foreach \x in {4.3,6.35,9.95,12.0}{ \draw[black!35, densely dotted] (\x,\top-0.2) -- (\x,-3.95); }
+\draw[black!35, densely dotted] (12.45,\top-0.2) -- (12.45,-3.95);
+% Sam gaze
+\fill[dana!85] (2.7,-1.38) rectangle (6.35,-1.12);
+\fill[dir] (6.35,-1.38) rectangle (8.1,-1.12);
+\fill[dana!85] (8.1,-1.38) rectangle (15.6,-1.12);
+\node[font=\scriptsize, text=white, anchor=west] at (2.75,-1.25) {\texttt{GAZE-DANA} (initial)};
+\node[font=\scriptsize, anchor=west] at (6.38,-1.25) {\texttt{GLANCE-DOWN}};
+\node[font=\scriptsize, text=white, anchor=west] at (8.15,-1.25) {returns to Dana};
+% Sam face
+\fill[sam!25, draw=sam!70] (4.3,-1.98) rectangle (8.1,-1.72);
+\node[font=\scriptsize, anchor=west] at (4.35,-1.85) {lip press \textit{(held, low)}};
+\node[font=\scriptsize, anchor=west, fill=sam!25, draw=sam!70, inner sep=1.2pt] at (9.95,-1.85) {brow raise \textit{(transient, medium)}};
+% Sam head
+\fill[black!7] (2.7,-2.58) rectangle (12.45,-2.32);
+\node[font=\scriptsize, anchor=west] at (2.75,-2.45) {head style for the line: \textit{moderate}};
+\node[font=\scriptsize, anchor=west, fill=sam!25, draw=sam!70, inner sep=1.2pt] at (12.0,-2.45) {tilt \textit{(small)}};
+% Dana gaze
+\fill[sam!85] (2.7,-3.18) rectangle (12.45,-2.92);
+\fill[dir] (12.45,-3.18) rectangle (14.3,-2.92);
+\fill[sam!85] (14.3,-3.18) rectangle (15.6,-2.92);
+\node[font=\scriptsize, text=white, anchor=west] at (2.75,-3.05) {\texttt{GAZE-SAM} (initial)};
+\node[font=\scriptsize, anchor=west] at (12.48,-3.05) {\texttt{GLANCE-LEFT}};
+% Dana face
+\node[font=\scriptsize, anchor=west, fill=dana!25, draw=dana!80, inner sep=1.2pt] at (12.45,-3.65) {lip-corner pull without cheek raise \textit{(transient, low)}};
+% notes
+\node[anchor=north west, font=\scriptsize, text=black!75, align=left, text width=15.5cm] at (0.05,-4.1)
+  {Beat interpretation (Dana): objective \emph{keep the loss hidden}; tactic \emph{reassure}. Speaker events start at the onset of the anchor word; listener reactions start at the end of the heard trigger word (\emph{gone?}). Gaze bars are coloured by target: \textcolor{dana}{\textbf{Dana}}, \textcolor{sam}{\textbf{Sam}}, \textcolor{black!45}{\textbf{direction}}. Blinks and lip-sync are added at realisation.};
+\end{scope}
+\end{tikzpicture}
+\end{document}

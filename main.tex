@@ -121,7 +121,14 @@ RQ1 addresses the first gap, RQ2 the second and third, and RQ3 evaluates whether
 
 \section{Proposed Framework}
 
-The proposed system has three stages: \emph{narrative interpretation}, \emph{performance planning} and \emph{3D animation realisation}. Its primary inputs are a dialogue script and the corresponding speech audio. Character identities and speaking turns are identified from the dialogue. Character background, relevant earlier events, relationships and scene objectives can be inferred from the screenplay or supplied by a creator, and an optional \emph{Acting Direction}, a short note from the creator, can specify the intended dramatic reading.
+The proposed system has three stages: \emph{narrative interpretation}, \emph{performance planning} and \emph{3D animation realisation}. Figure~\ref{fig:framework} gives an overview and an example of a plan. Its primary inputs are a dialogue script and the corresponding speech audio. Character identities and speaking turns are identified from the dialogue. Character background, relevant earlier events, relationships and scene objectives can be inferred from the screenplay or supplied by a creator, and an optional \emph{Acting Direction}, a short note from the creator, can specify the intended dramatic reading.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/framework_overview.pdf}
+\caption{(a) The proposed system. Narrative interpretation states each character's objective and provisional tactics; these query the OscarDP dataset for film examples, which the planner receives with the dialogue and context. The creator reviews and edits the plan before realisation. (b) An illustrative plan for one line, written in the vocabulary of Table~\ref{tab:vocab}: each event names a character, a channel and an action and is anchored to a word.}
+\label{fig:framework}
+\end{figure}
 
 A planning model uses these materials to generate a \emph{performance plan}. The plan is sparse: it records the moments at which a character's behaviour changes, not a value for every frame, and the behaviour between two changes is held. An initial state gives each character's starting gaze target and manner, and each later event is anchored to a word of the dialogue or to an acting beat. The executable part of an event names the character, the anchor, the channel it affects (gaze, facial expression or head) and an action from that channel's vocabulary (Table~\ref{tab:vocab}). A brief interpretation can be attached to a scene or to a selected beat where needed, not to every movement. The plan thus makes acting choices available for inspection and local revision without requiring the LLM to generate motion frame by frame.
 
@@ -408,7 +415,15 @@ Training, validation and test sets will be separated by film, and coverage will 
 \section{Research Plan}
 \label{sec:plan}
 
-The plan is fixed by two milestones: Intention to Submit by 7 July 2028 and thesis submission by 7 October 2028. Dataset construction and realisation run in parallel in 2027, so that the final perception study can use both, and the last six months are reserved mainly for writing.
+The plan is fixed by two milestones: Intention to Submit by 7 July 2028 and thesis submission by 7 October 2028. Dataset construction and realisation run in parallel in 2027, so that the final perception study can use both, and the last six months are reserved mainly for writing. Figure~\ref{fig:gantt} shows the schedule.
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=\textwidth]{figures/research_plan_gantt.pdf}
+\caption{Research schedule from the Major Review to thesis submission. Colours mark work for RQ1 (blue), RQ2 (orange), RQ3 (green) and thesis writing (grey).}
+\label{fig:gantt}
+\end{figure}
+
 \begin{itemize}
 \item \textbf{December 2026 -- March 2027:} submit the revised performance-planning paper to CASAXR (deadline 4 February 2027); revise NarrativeGaze with speech-/scene-driven and S$^3$-inspired baselines and complete a perception study of rendered 3D gaze; write the annotation guide, including the facial vocabulary and label sources; identify which films in the text corpus have official clips; and process the remaining \emph{Bugonia} candidate sequences that official clips cover.
 \item \textbf{April -- September 2027:} build the visual layer of the dataset to its minimum target of 20 films and 50 sequences, and extend the text layer towards 200 films; submit NarrativeGaze. The extended target of 30 films is pursued only if the minimum is reached by September 2027.

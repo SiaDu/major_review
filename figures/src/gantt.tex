@@ -1,0 +1,40 @@
+\documentclass[border=2pt]{standalone}
+\usepackage[T1]{fontenc}
+\usepackage[scaled=0.92]{helvet}
+\renewcommand{\familydefault}{\sfdefault}
+\usepackage{pgfgantt}
+\definecolor{rqone}{HTML}{2F7ED8}
+\definecolor{rqtwo}{HTML}{F07A2E}
+\definecolor{rqthree}{HTML}{19B08E}
+\definecolor{wr}{HTML}{9A9A9A}
+\definecolor{grid}{HTML}{E4E4E4}
+\begin{document}
+\footnotesize
+\begin{ganttchart}[
+    x unit=0.62cm, y unit chart=0.52cm, y unit title=0.48cm,
+  hgrid={*1{draw=grid}}, vgrid={*1{draw=grid}},
+  title/.style={draw=none, fill=none},
+  title label font=\scriptsize\bfseries, title height=1,
+  bar height=0.55, bar top shift=0.22,
+  bar label font=\footnotesize, bar label node/.append style={align=right},
+  group label font=\footnotesize\bfseries,
+  milestone label font=\footnotesize\itshape,
+  milestone/.append style={fill=black, draw=black, shape=diamond, inner sep=1.7pt},
+  milestone height=0.5, milestone top shift=0.25, milestone left shift=0.25, milestone right shift=-0.25,
+  inline=false
+]{1}{24}
+\gantttitle{2026}{1} \gantttitle{2027}{12} \gantttitle{2028}{11} \\
+\gantttitlelist{12,1,2,3,4,5,6,7,8,9,10,11,12,1,2,3,4,5,6,7,8,9,10,11}{1} \\
+\ganttmilestone{Major Review (7 Dec 2026)}{1} \\
+\ganttbar[bar/.append style={fill=rqone!80, draw=rqone}]{Annotation guide, official-clip check, \emph{Bugonia}}{1}{4} \\
+\ganttbar[bar/.append style={fill=rqone!80, draw=rqone}]{NarrativeGaze: rendered study, then submission}{1}{10} \\
+\ganttmilestone{CASAXR submission (4 Feb 2027)}{3} \\
+\ganttbar[bar/.append style={fill=rqone!80, draw=rqone}]{Dataset: min.\ 20 films / 50 sequences}{5}{10} \\
+\ganttbar[bar/.append style={fill=rqtwo!80, draw=rqtwo}]{Rig control and joint coordination (RQ2)}{7}{14} \\
+\ganttbar[bar/.append style={fill=rqone!80, draw=rqone}]{Planning experiments; dataset and planner paper}{11}{15} \\
+\ganttbar[bar/.append style={fill=rqthree!80, draw=rqthree}]{Motion evaluation and perception study (RQ3)}{15}{19} \\
+\ganttbar[bar/.append style={fill=wr!70, draw=wr}]{Thesis writing}{17}{22} \\
+\ganttmilestone{Intention to Submit (7 Jul 2028)}{20} \\
+\ganttmilestone{Thesis submission (7 Oct 2028)}{23}
+\end{ganttchart}
+\end{document}
