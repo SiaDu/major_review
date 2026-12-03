@@ -1,40 +1,56 @@
 \documentclass[border=2pt]{standalone}
 \usepackage[T1]{fontenc}
-\usepackage[scaled=0.92]{helvet}
+\usepackage[scaled=0.9]{helvet}
 \renewcommand{\familydefault}{\sfdefault}
-\usepackage{pgfgantt}
-\definecolor{rqone}{HTML}{2F7ED8}
-\definecolor{rqtwo}{HTML}{F07A2E}
-\definecolor{rqthree}{HTML}{19B08E}
-\definecolor{wr}{HTML}{9A9A9A}
-\definecolor{grid}{HTML}{E4E4E4}
+\usepackage{tikz}
+\definecolor{ink}{HTML}{22262B}
+\definecolor{muted}{HTML}{6B7280}
+\definecolor{hair}{HTML}{E3E5E9}
+\definecolor{yr}{HTML}{C9CDD3}
+\definecolor{rqa}{HTML}{3E6FB0}
+\definecolor{rqb}{HTML}{D4873A}
+\definecolor{rqc}{HTML}{2A7F76}
+\definecolor{wrt}{HTML}{A3A9B1}
 \begin{document}
-\footnotesize
-\begin{ganttchart}[
-    x unit=0.62cm, y unit chart=0.52cm, y unit title=0.48cm,
-  hgrid={*1{draw=grid}}, vgrid={*1{draw=grid}},
-  title/.style={draw=none, fill=none},
-  title label font=\scriptsize\bfseries, title height=1,
-  bar height=0.55, bar top shift=0.22,
-  bar label font=\footnotesize, bar label node/.append style={align=right},
-  group label font=\footnotesize\bfseries,
-  milestone label font=\footnotesize\itshape,
-  milestone/.append style={fill=black, draw=black, shape=diamond, inner sep=1.7pt},
-  milestone height=0.5, milestone top shift=0.25, milestone left shift=0.25, milestone right shift=-0.25,
-  inline=false
-]{1}{24}
-\gantttitle{2026}{1} \gantttitle{2027}{12} \gantttitle{2028}{11} \\
-\gantttitlelist{12,1,2,3,4,5,6,7,8,9,10,11,12,1,2,3,4,5,6,7,8,9,10,11}{1} \\
-\ganttmilestone{Major Review (7 Dec 2026)}{1} \\
-\ganttbar[bar/.append style={fill=rqone!80, draw=rqone}]{Annotation guide, official-clip check, \emph{Bugonia}}{1}{4} \\
-\ganttbar[bar/.append style={fill=rqone!80, draw=rqone}]{NarrativeGaze: rendered study, then submission}{1}{10} \\
-\ganttmilestone{CASAXR submission (4 Feb 2027)}{3} \\
-\ganttbar[bar/.append style={fill=rqone!80, draw=rqone}]{Dataset: min.\ 20 films / 50 sequences}{5}{10} \\
-\ganttbar[bar/.append style={fill=rqtwo!80, draw=rqtwo}]{Rig control and joint coordination (RQ2)}{7}{14} \\
-\ganttbar[bar/.append style={fill=rqone!80, draw=rqone}]{Planning experiments; dataset and planner paper}{11}{15} \\
-\ganttbar[bar/.append style={fill=rqthree!80, draw=rqthree}]{Motion evaluation and perception study (RQ3)}{15}{19} \\
-\ganttbar[bar/.append style={fill=wr!70, draw=wr}]{Thesis writing}{17}{22} \\
-\ganttmilestone{Intention to Submit (7 Jul 2028)}{20} \\
-\ganttmilestone{Thesis submission (7 Oct 2028)}{23}
-\end{ganttchart}
+\hyphenpenalty=10000
+\begin{tikzpicture}[font=\footnotesize, color=ink, x=1cm, y=1cm]
+\def\X{5.2}\def\U{0.466}   % chart origin, cm per month (Dec 2026 = 0)
+\newcommand{\mx}[1]{\X+#1*\U}
+\def\rows{7}
+% month grid and labels
+\foreach \m [count=\i from 0] in {D,J,F,M,A,M,J,J,A,S,O,N,D,J,F,M,A,M,J,J,A,S,O}{
+  \draw[hair, line width=0.4pt] ({\mx{\i}},0.3) -- ({\mx{\i}},-\rows*0.52-0.05);
+  \node[font=\tiny, color=muted] at ({\mx{\i}+0.5*\U},0.5) {\m};
+}
+\draw[hair, line width=0.4pt] ({\mx{23}},0.3) -- ({\mx{23}},-\rows*0.52-0.05);
+\foreach \m/\y in {1/2027,13/2028}{\draw[yr, line width=0.7pt] ({\mx{\m}},0.95) -- ({\mx{\m}},-\rows*0.52-0.05);}
+\node[font=\tiny\bfseries] at ({\mx{0.5}},0.85) {'26};
+\node[font=\scriptsize\bfseries] at ({\mx{7}},0.85) {2027};
+\node[font=\scriptsize\bfseries] at ({\mx{18}},0.85) {2028};
+% tasks: label/start/end/colour
+\foreach \t/\s/\e/\c [count=\r from 1] in {
+  {Annotation guide, official clips, \emph{Bugonia}}/0/4/rqa,
+  {NarrativeGaze: rendered study, then submission}/0/10/rqa,
+  {Dataset to minimum target (20 films)}/4/10/rqa,
+  {Rig control and joint coordination}/6/14/rqb,
+  {Planning experiments; dataset and planner paper}/10/15/rqa,
+  {Motion evaluation and perception study}/14/19/rqc,
+  {Thesis writing}/16/22/wrt}{
+  \pgfmathsetmacro{\y}{-\r*0.52+0.2}
+  \node[anchor=east, font=\scriptsize, text width=5.0cm, align=right] at (\X-0.15,\y) {\t};
+  \fill[\c, rounded corners=1.6pt] ({\mx{\s}+0.04},\y-0.12) rectangle ({\mx{\e}-0.04},\y+0.12);
+}
+% milestones
+\foreach \p/\lab/\lev/\anc in {0.2/Major Review/1.75/west, 2.13/CASAXR/1.4/west, 19.2/Intention to Submit/1.75/east, 22.2/Submission/1.4/east}{
+  \draw[ink, line width=0.5pt, densely dashed] ({\mx{\p}},\lev-0.1) -- ({\mx{\p}},-\rows*0.52-0.05);
+  \fill[ink] ({\mx{\p}},\lev-0.1) circle (0.6mm);
+  \node[font=\scriptsize, anchor=\anc, inner sep=1.5pt] at ({\mx{\p}},\lev) {\lab};
+}
+% legend
+\pgfmathsetmacro{\ly}{-\rows*0.52-0.45}
+\foreach \c/\l/\o in {rqa/RQ1 planning and dataset/0, rqb/RQ2 realisation/3.6, rqc/RQ3 evaluation/6.3, wrt/Writing/8.8}{
+  \fill[\c, rounded corners=1pt] ({\X+\o},\ly-0.08) rectangle ({\X+\o+0.35},\ly+0.08);
+  \node[anchor=west, font=\scriptsize, color=muted] at ({\X+\o+0.42},\ly) {\l};
+}
+\end{tikzpicture}
 \end{document}
