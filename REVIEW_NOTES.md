@@ -95,3 +95,11 @@ These are possible figures/tables for a later draft. Prepare them only when the 
 - Copyright wording: review with the University's copyright officer before extending the visual tier (Jan 2027); risk row adds fallback.
 - Facial pilot: "takes it as given".
 - 5.1 + 5.2 merged into "NarrativeGaze and the Editable Performance Planning Prototype" (Development / Design / Studies / Implications) with Figures 3-4 from the CHI slides.
+
+## 2026-12-05 round 8 (CLOSED, beat affect, Implications story)
+- CLOSED moved from Target to State (BLINK < 0.5 s, CLOSED >= 0.5 s, no target, planned as an event).
+- Affect stays at beat level, EmoTx-style: per character incl. listeners, multi-label emotion/mental state, concealment flag; line-level speech/video labels as evidence; beat split where affect clearly changes within it. Updated vocab row, 4.2 sentence, labels table, 4.3 affect paragraph, facial-pilot sentence.
+- 5.1 Studies: dropped 54/60 affect sentence; gaze edits framed as "rarely rejected, fewer changes than animators wanted".
+- 5.1 Implications rewritten to lead with gaze (prompt already had gaze acting priors -- verified in CHI supplementary prompts; context raised fit/timing but not gaze ratings; additions) -> RQ2/C2; eye-head -> 4.6; expression as scope sentence.
+- Interpretation paragraph: rejected parts relied on unreliable frame-level facial measurements.
+- Future Work opener plain; Applications now AI-assisted production, cites SceneCraft (AIIDE 2023) and Audio2Face-3D (arXiv 2508.16401), both verified.
