@@ -30,9 +30,9 @@
 \node[anchor=west, font=\small\bfseries] at (0,3.35) {a\quad System overview};
 
 % inputs (no box)
-\node[hdr, anchor=north west] at (0,2.25) {SIGNALS};
+\node[hdr, anchor=north west] at (0,2.25) {SIGNAL};
 \node[anchor=north west, align=left, font=\scriptsize, text width=2.4cm] at (0,1.95)
-  {Word timing (audio)\\[1pt] Facial expression\\ \textcolor{muted}{(realisation only)}};
+  {Word timing\\ \textcolor{muted}{(aligned from speech)}};
 \node[hdr, anchor=north west] at (0,0.95) {CONTEXT};
 \node[anchor=north west, align=left, font=\scriptsize, text width=2.4cm] at (0,0.65)
   {Dialogue, characters\\[1pt] Story, scene, objects\\[1pt] \textcolor{muted}{Acting direction (opt.)}};
@@ -63,7 +63,11 @@
 % creator loop
 \node[font=\scriptsize\bfseries] (cr) at ($(c2.north)+(0,0.75)$) {Creator};
 \draw[arr, {Stealth[length=1.8mm]}-{Stealth[length=1.8mm]}] (cr.south) -- (c2.north);
-\node[font=\scriptsize, color=muted, anchor=west] at ($(c2.north)+(0.12,0.33)$) {reviews, chooses a reading, edits events};
+\node[font=\scriptsize, color=muted, anchor=west, align=left] at ($(c2.north)+(0.12,0.36)$) {reviews, chooses a\\ reading, edits events};
+
+% given expression -> realisation only
+\node[font=\scriptsize, align=center, anchor=south] (fx) at ($(c3.north)+(0,0.5)$) {\textbf{Facial expression, lip-sync}\\ \textcolor{muted}{set by the animator}};
+\draw[arr] (fx.south) -- (c3.north);
 
 % dataset band
 \fill[band, rounded corners=4pt] (6.8,-0.45) rectangle (13.85,-1.55);
