@@ -128,7 +128,7 @@ This project & Dialogue, story, word timing & LLM + film-derived rules & Semanti
 \label{tab:gaze-methods}
 \end{table}
 
-Across these methods, saliency indicates what is conspicuous, speech indicates who is talking and when, a label or a person supplies affect and intent, and the methods that read language reach the referents of a line or a coarse social stance. None records why a character looks or looks away in a dramatic situation, and none draws that decision from evidence of how performers behave.
+Across these methods, saliency indicates what is conspicuous, speech indicates who is talking and when, a label or a person supplies affect and intent, and the methods that read language reach the referents of a line or a coarse social stance. None records why a character looks or looks away in a dramatic situation, and none draws that decision from evidence of how professional performers behave.
 
 \subsection{Context, Rules and LLMs for Behaviour Planning}
 \label{sec:lit-llm}
@@ -190,7 +190,7 @@ SIG-Chat \citep{huang2025sigchat} & Motion capture & -- & Visual intent (look at
 
 \paragraph{Gaze and head generation.} Recent generation methods have built their own data. TKED \citep{zhuang2026talkingeyes} fits 3D gaze, head and face motion to existing talking-face videos; HAGE \citep{shi2025beatgaze} records gaze with a professional eye tracker in unscripted conversations; \citet{lee2025sat5} record three-party conversations with synchronised speech, gaze and motion capture; and SIG-Chat \citep{huang2025sigchat} adds spatial intent, including looks at the interlocutor or at a named object, to motion-captured conversational gestures.
 
-\paragraph{Relation to this project.} Film datasets record the story without gaze, gaze datasets record gaze without dialogue or story, and the datasets built for generation record everyday or laboratory conversation rather than performance. Several are nevertheless usable as components: MovieNet and MovieGraphs as references for the story-level text analysis, AVA as a coarse check on speaker--listener rules, the gaze-target and gaze-direction datasets as benchmarks for the stages of OscarDP, the VACATION taxonomy for the function layer of the annotation scheme, and the conversation datasets as everyday baselines against which film rules can be compared (Section~\ref{sec:dataset}).
+\paragraph{Relation to this project.} Film datasets record the story without gaze, gaze datasets record gaze without dialogue or story, and the datasets built for generation record everyday or laboratory conversation rather than performance. Several are nevertheless usable as components: MovieNet \citep{huang2020movienet} and MovieGraphs \citep{vicol2018moviegraphs} as references for the story-level text analysis, AVA \citep{gu2018ava} as a coarse check on speaker--listener rules, the gaze-target and gaze-direction datasets \citep{recasens2015gazefollow,chong2020attention,kellnhofer2019gaze360,zhang2020ethxgaze} as benchmarks for the stages of OscarDP, the VACATION taxonomy \citep{fan2019vacation} for the function layer of the annotation scheme, and the conversation datasets \citep{muller2018rapport,agrawal2025seamless} as everyday baselines against which film rules can be compared (Section~\ref{sec:dataset}).
 
 \subsection{Recovering Gaze from Film}
 
@@ -219,7 +219,7 @@ The review identifies two gaps.
 \noindent\textbf{RQ4 --- Evaluation:} To what extent does gaze planned with direction rules let viewers identify the intended dramatic situation, compared with gaze driven by speech and structural regularities without an LLM, gaze planned by an LLM without rules and gaze authored by an animator, and how natural does it appear?
 
 \medskip
-\noindent RQ1 and RQ2 address the two gaps; RQ3 concerns how the planned gaze becomes motion, timed by measurements from the same film data; and RQ4 tests whether closing the gaps changes what viewers perceive. The four questions correspond to the four objectives of the Probationary Review: representation, data, the two-stage framework and evaluation.
+\noindent RQ1 and RQ2 address the two gaps; RQ3 concerns how the planned gaze becomes motion, timed by measurements from the same film data; and RQ4 tests whether closing the gaps changes what viewers perceive.
 
 \section{Research Methodology}
 \label{sec:methodology}
@@ -468,7 +468,7 @@ OscarDP has been implemented as seven stages (Table~\ref{tab:oscardp}). The firs
 03 Visual shots & Shot scale, visible people and props from official clips (LLM-assisted) & \emph{Bugonia} \\
 04 Narrative context & Scenes, character profiles, scene objectives, candidate sequences & \emph{Bugonia}: 80 scenes; 114 objectives; 22 candidates, 5 rejected \\
 05 Measurements & Face detection (YuNet) and tracking; identity; head pose and iris (OpenFace); checked transcript with word alignment & 3 sequences \\
-06 Gaze targets & Human \texttt{SHIFT}/\texttt{HOLD} timelines; 3D scene registration (VGGT); 3D gaze rays (UniGaze, FAN head pose); nearest-target assignment & 3 sequences, one labelled blind on a sample \\
+06 Gaze targets & Human \texttt{SHIFT}/\texttt{HOLD} timelines; 3D scene registration (VGGT, \citealp{wang2025vggt}); 3D gaze rays (UniGaze, FAN head pose); nearest-target assignment & 3 sequences, one labelled blind on a sample \\
 07 Interpretation & Head-motion classes; LLM beat interpretation grounded in gaze and Stage04 context; human review & \texttt{seq\_006} \\
 \bottomrule
 \end{tabularx}
