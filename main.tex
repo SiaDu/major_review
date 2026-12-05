@@ -232,7 +232,7 @@ The method has three parts, matching the three parts introduced in Section~1, an
 \begin{figure}[!htbp]
 \centering
 \includegraphics[width=\textwidth]{figures/framework_overview.pdf}
-\caption{Overview of the method. Context interpretation reads the story, the scene and the line; the planner writes a gaze script, informed by semantic rules derived from the film gaze data, which the creator can review and edit; structural rules set the timing at realisation. The facial expression and lip-sync are set by the animator and are used only at realisation.}
+\caption{Overview of the method. Context interpretation reads the story, the scene and the line; the planner writes a gaze script, informed by semantic rules derived from the film gaze data, which the creator can review and edit; structural rules set the timing at realisation. The facial expression and lip-sync are set by the animator or by a speech-driven system and are used only at realisation.}
 \label{fig:framework}
 \end{figure}
 
@@ -241,7 +241,7 @@ The planner receives two kinds of input. The \emph{timing signal} is the word-al
 \subsection{Representation of Gaze Events}
 \label{sec:representation}
 
-The dataset and the gaze script use one vocabulary (Table~\ref{tab:vocab}), so that what is measured in film can be stated as a rule and planned for a character in the same terms. Gaze is described as a sequence of \emph{holds} on targets separated by \emph{shifts}. A shift ends when the eyes land, because the head often continues to turn after that (Section~\ref{sec:prelim-oscardp}). Blinks are recorded as events and are not targets. A closure of the eyes lasting 0.5\,s or longer is treated as a hold on the target \texttt{CLOSED}, because characters close their eyes through a large shift or to avoid a look, and a closure of that length reads as a choice rather than a blink. A \emph{glance} is not a separate event: it is a short hold on one target between two holds on another, and is derived when the data are analysed.
+The dataset and the gaze script use one vocabulary (Table~\ref{tab:vocab}), so that what is measured in film can be stated as a rule and planned for a character in the same terms. Gaze is described as a sequence of \emph{holds} on targets separated by \emph{shifts}. A shift ends when the eyes land, because the head often continues to turn after that (Section~\ref{sec:prelim-oscardp}). Blinks are recorded as events and are not targets. A closure of the eyes lasting 0.5\,s or longer is treated as a hold on the target \texttt{CLOSED}, because characters close their eyes through a large shift or to avoid a look, and a closure of that length reads as a choice rather than a blink.
 
 \begin{table}[htbp]
 \centering
@@ -259,18 +259,20 @@ Anchor & A word; a pause (start or end of a numbered gap between words); another
 Function & Turn regulation; thinking (planning, recall); monitoring the partner; reference to a person or object; avoidance; engagement or confrontation & Labelled and reviewed / stated by the planner for each event \\
 \addlinespace
 Head gesture & Nod; shake; tilt (gaze-driven turns belong to the shift) & Measured / planned as separate events \\
+\addlinespace
+Beat & Recognised conditions (addressee, referents, status, information state, concealment, tactic) and affect state & Labelled per line and beat (Table~\ref{tab:labels}) / stated by the planner for each beat \\
 \bottomrule
 \end{tabularx}
 \caption{Vocabulary shared by the dataset and the gaze script. The continuous gaze direction is also stored in the dataset; the four aversion directions are the classes at which the measurement is reliable in close-ups (Section~\ref{sec:prelim-oscardp}).}
 \label{tab:vocab}
 \end{table}
 
-A \emph{gaze script} is written in this vocabulary. It is sparse: an initial state gives each character's starting target, and each later event states a new target, an anchor and the function of the change, and the gaze is held between events. Because anchors include pauses and other characters' events, looks in silence, such as looking away before answering or holding a look after the other has finished, can be planned as well as looks during speech. Figure~\ref{fig:script} shows a script for one exchange. With each beat the planner also records the conditions it has recognised, so that a creator can see why a change was proposed and correct the reading rather than the motion, and so that the recognition of conditions can be evaluated separately from the gaze.
+A \emph{gaze script} is written in this vocabulary. It is sparse: an initial state gives each character's starting target, and each later event states a new target, an anchor and the function of the change, and the gaze is held between events. Because anchors include pauses and other characters' events, looks in silence, such as looking away before answering or holding a look after the other has finished, can be planned as well as looks during speech. Figure~\ref{fig:script} shows a script for one exchange. With each beat the planner also records the conditions it has recognised and the character's affect state, so that a creator can see why a change was proposed and correct the reading rather than the motion, and so that the recognition of conditions can be evaluated separately from the gaze.
 
 \begin{figure}[!htbp]
 \centering
 \includegraphics[width=\textwidth]{figures/script_example.pdf}
-\caption{An example gaze script for one exchange. Each event has a target (bar colour), an anchor (green marks: a word onset, the end of a pause with an offset, the end of a word plus a reaction latency, or a delay after another event) and a function (purple). The recognised conditions below the script are recorded with each beat.}
+\caption{An example gaze script for one exchange. Each event has a target (bar colour), an anchor (green marks: a word onset, the end of a pause with an offset, the end of a word plus a reaction latency, or a delay after another event) and a function (purple). Each beat also records the recognised conditions and the character's affect, shown below the script.}
 \label{fig:script}
 \end{figure}
 
@@ -295,7 +297,7 @@ The dataset links the conditions of a scene to the gaze that performers used und
 \item \emph{Fallback.} A condition that cannot reach its minimum within the available clips is reported with descriptive statistics and is not used in the perception studies.
 \end{enumerate}
 
-\paragraph{Measurement.} For each sequence a verbatim transcript is checked by hand and aligned to words \citep{radford2023whisper,mcauliffe2017mfa}, and faces are detected with YuNet \citep{wu2023yunet}, tracked within each shot and assigned to characters. The shots are registered into an approximate 3D scene anchored on the shot that shows the most characters \citep{wang2025vggt}; close-ups, whose blurred backgrounds prevent registration, are placed on the line between the subject and the character seen in the adjacent reverse shot. Each frame's 3D gaze ray is estimated from the face image with UniGaze \citep{qin2025unigaze}, after normalising the face with a head pose computed from FAN landmarks \citep{bulat2017fan}; the continuous direction is stored, and the ray is assigned to the nearest character or named object, to an aversion direction, or to \texttt{CLOSED}. Shifts are segmented from the iris position within the eye, fitted by OpenFace \citep{baltrusaitis2018openface}, and from head orientation separately. Each new sequence is processed with fixed settings, and a seeded random sample of shots is labelled blind by a human to estimate accuracy.
+\paragraph{Measurement.} For each sequence, the dialogue is transcribed with Whisper \citep{radford2023whisper}, checked by hand and aligned to words with the Montreal Forced Aligner \citep{mcauliffe2017mfa}. Faces are detected, tracked within each shot and assigned to characters; the shots are registered into an approximate 3D scene; and a 3D gaze ray is estimated for each frame and assigned to a target, with eye and head timed separately because the head continues to turn after the eyes land. Each new sequence is processed with fixed settings, and a seeded random sample of shots is labelled blind by a human to estimate accuracy. The models used in the current implementation, and their accuracy on the pilot, are given in Section~\ref{sec:prelim-oscardp}.
 
 \paragraph{Annotation scheme.} Each sequence is annotated in three layers (Table~\ref{tab:labels}): the gaze that is observed, the conditions under which it occurs, and its function.
 
@@ -308,7 +310,7 @@ The dataset links the conditions of a scene to the gaze that performers used und
 \midrule
 1. Observed gaze & State and target & \texttt{HOLD}, \texttt{SHIFT}, \texttt{BLINK} and targets as in Table~\ref{tab:vocab}; continuous direction (yaw, pitch); an \emph{ambiguous} flag with the nearest candidates when two targets lie within the angular error & Machine; sampled blind check \\
  & Timing & Nearest anchor and offset; in speech or in a pause, and the position within the pause; duration; censored if ended by a cut & Machine \\
- & Derived & Glance; mutual gaze; gaze following & Computed \\
+ & Derived & Mutual gaze; gaze following & Computed \\
  & Head & Nod; shake; tilt; speech-related motion & Machine; sampled check \\
 \addlinespace
 2. Condition & Conversational role & Speaker; addressee; side participant & Transcript \\
@@ -333,7 +335,7 @@ Third, the function layer is the link between narrative and gaze. It is multi-la
 
 Fourth, the semantic conditions are recorded per line and per beat, independently of the gaze. This lets a rule compare gaze under a condition with gaze outside it, for example how often a speaker looks at a person or object that the line names, compared with lines that name nothing present. Their reliability is reported in the same way as for the function layer.
 
-\paragraph{Editing and copyright.} Because edited footage combines performance with cutting and camera placement (Section~\ref{sec:lit-acting}), timing statistics such as hold duration are computed only within continuous shots, and an interval ended by a cut is treated as censored. Screenplays, subtitles and clips remain under copyright. The studies with human participants have ethics approval from Bournemouth University. Copies of film material are made under the UK exception for computational analysis for non-commercial research (Copyright, Designs and Patents Act 1988, s.29A), which requires lawful access; visual material is therefore limited to clips published by the rights holder or its licensed channel, no full film is copied and no protection measure is circumvented. Copies stay on access-controlled university storage. The project releases code, the annotation guide and time-coded labels that refer to clips by URL and time, not video, frames, screenplays or subtitles; single frames in figures are used as quotation for criticism and review (s.30). The procedure will be confirmed with the University's copyright officer before the visual tier is extended in January 2027.
+\paragraph{Editing and copyright.} Because edited footage combines performance with cutting and camera placement (Section~\ref{sec:lit-acting}), timing statistics such as hold duration are computed only within continuous shots, and an interval ended by a cut is treated as censored. Screenplays, subtitles and clips remain under copyright. The studies with human participants have ethics approval from Bournemouth University. Copies of film material are made under the UK exception for computational analysis for non-commercial research (Copyright, Designs and Patents Act 1988, s.29A), which requires lawful access; visual material is therefore limited to clips published by the rights holder or its licensed channel, no full film is copied and no protection measure is circumvented. Copies stay on access-controlled university storage. The project releases code, the annotation guide and time-coded labels that refer to clips by URL and time, not video, frames, screenplays or subtitles; single frames in figures are used as quotation for criticism and review (s.30). The procedure will be reviewed with the University's copyright officer, and the visual tier is extended only after that review (planned for January 2027).
 
 \subsection{Extracting Direction Rules}
 \label{sec:rules}
@@ -402,7 +404,7 @@ Line & Addressee; persons and objects referred to and present; speech act (quest
 \label{tab:levels}
 \end{table}
 
-The planner extends NarrativeGaze (Section~\ref{sec:prelim-gaze}). A pretrained LLM receives the three levels of context, the lines with word identifiers and pause markers, and the script schema. It returns, for each beat, the conditions it has recognised, together with an initial state and sparse gaze events with their functions. Output is validated against the vocabulary and the word anchors before it is shown to the creator. Where the dialogue is ambiguous, the planner can propose more than one reading, for example an outwardly calm reply played as reassurance or as concealment, and the creator chooses before motion is generated.
+The planner extends NarrativeGaze (Section~\ref{sec:prelim-gaze}). A pretrained LLM receives the three levels of context, the lines with word identifiers and pause markers, and the script schema. It returns, for each beat, the conditions it has recognised and the character's affect, together with an initial state and sparse gaze events with their functions. Output is validated against the vocabulary and the word anchors before it is shown to the creator. Where the dialogue is ambiguous, the planner can propose more than one reading, for example an outwardly calm reply played as reassurance or as concealment, and the creator chooses before motion is generated.
 
 Two sets of planning conditions are compared. The \emph{context conditions} add the levels of text step by step: the line only; with the story unit; and with the story as a whole. Each is evaluated by whether the conditions the planner recognises agree with the reviewed labels, which shows which conditions depend on which level of context and how the planner behaves when the story level is thin, as it may be in production. The \emph{rule conditions} then add the semantic rules to the full context. Two controls separate the content of the rules from their presence: rules with permuted values (for example, the values of status (S3) for the higher- and lower-status character exchanged), and the same number of retrieved film examples in place of the rules. All conditions are repeated with at least two LLMs from different families. Fine-tuning a smaller open model on the labelled gaze events, the route proposed in the Probationary Review, is pursued once the dataset reaches its minimum target (Section~\ref{sec:future}).
 
@@ -423,7 +425,7 @@ The baseline is the prototype's execution, which applies calibrated look-at pose
 \section{Preliminary Work}
 \label{sec:preliminary}
 
-Three strands of work have been completed (Table~\ref{tab:prelim}): NarrativeGaze, the LLM gaze planner; a prototype that compiles LLM-generated performance tags to animation in Maya and was evaluated with animators; and OscarDP, the pipeline that builds the film gaze dataset.
+Two strands of work have been completed (Table~\ref{tab:prelim}): an LLM-based performance planning prototype, whose gaze channel is NarrativeGaze, evaluated with animators; and OscarDP, the pipeline that builds the film gaze dataset.
 
 \begin{table}[htbp]
 \centering
@@ -432,9 +434,7 @@ Three strands of work have been completed (Table~\ref{tab:prelim}): NarrativeGaz
 \toprule
 \textbf{Strand} & \textbf{Built} & \textbf{Current evidence} & \textbf{Informs} \\
 \midrule
-NarrativeGaze & LLM gaze planner for speakers and listeners: held gaze and brief glances to semantic targets, executed through shot-calibrated Maya look-at poses & Animators kept 269 of 278 proposed gaze decisions and added, changed or removed 26; rendered gaze study not yet run & RQ1, RQ4 \\
-\addlinespace
-Editable performance prototype & Plan compiled to Maya/JALI; editable tags & 16-participant authoring study; 48-proposal context ablation & Script representation; high-context scenes \\
+Performance planning prototype (NarrativeGaze) & LLM plan of affect, gaze, head and blink as editable tags, compiled to Maya/JALI; shot-calibrated look-at poses & Formative interviews (5); authoring study (16 participants); context ablation (48 proposals); 269 of 278 gaze decisions kept & RQ1, RQ4; script representation \\
 \addlinespace
 OscarDP & Seven-stage film pipeline & 18 films (text); 3 sequences with 3D gaze targets, one labelled in full and one blind on a sample & RQ2; affect labelling \\
 \bottomrule
@@ -443,21 +443,33 @@ OscarDP & Seven-stage film pipeline & 18 films (text); 3 sequences with 3D gaze 
 \label{tab:prelim}
 \end{table}
 
-\subsection{NarrativeGaze: Narrative-Aware Gaze Planning}
+\subsection{NarrativeGaze and the Editable Performance Planning Prototype}
 \label{sec:prelim-gaze}
-
-NarrativeGaze is an LLM-based method for choosing the gaze of speakers and listeners from the dialogue, the narrative context and the characters' relationship. It runs inside the Maya/JALI prototype described below. A pretrained LLM (\texttt{gpt-5.6-luna}, medium reasoning effort) produces the plan in a single call, without task-specific training. Each character has an initial gaze state, and later beats, anchored to dialogue word identifiers, either change persistent attention (\texttt{GAZE-}\emph{target}) or add a brief check (\texttt{GLANCE-}\emph{target}) after which the gaze returns to the held target; in the present method both are expressed as events with a target and a function (Section~\ref{sec:representation}). Targets are the interlocutor, another person, a named object or location, or one of eight symbolic aversion directions. Changes during a character's own speech begin at the word onset, and listener reactions at the end of the heard trigger word. Each semantic actor--target relation is mapped to a look-at pose calibrated visually in the current shot, so the plan does not depend on shot geometry. In one plan, for example, a nervous character glances down as he names the failure he fears, and later glances at his partner while asking for confirmation.
-
-Across the 32 editable-tag tasks of the authoring study, animators kept 269 of the 278 gaze decisions proposed by the model, changed 4, removed 5 and added 17. Most proposals were acceptable, but the 26 interventions show where human direction still shaped the result; most were additions, that is, gaze changes the model had not proposed. In the context ablation, full narrative context improved overall scene fit and timing, but the gaze rating (5.08 versus 4.85) did not differ significantly after correction, and these ratings were made on text proposals rather than rendered motion. The planner without rules is condition C2 of the main perception study (Section~\ref{sec:evaluation}), and the human edits motivate the question of RQ2: what a person adds, and whether film evidence can add it instead.
-
-\subsection{Editable Performance Prototype}
 \label{sec:prelim-prototype}
 
-The second strand, reported in a paper being revised as \emph{Context-Aware Semantic Performance Planning for Editable Conversational Character Animation}, implemented a layer of semantic interpretation between dialogue and an editable Maya/JALI pipeline. A pretrained LLM generated each character's initial state and word-anchored changes in affect, attention, head behaviour and blinks; the backend validated these tags and compiled them into animation deterministically, and the two-character plan could be edited before execution. The design followed formative interviews with five practitioners, who described acting as beginning from narrative motivation but judged visually and wanted to keep acceptable generated choices while revising disputed ones.
+The first strand built and evaluated an LLM-based system that plans a two-character conversational performance from dialogue and context and executes it in Maya with JALI \citep{edwards2016jali}. \emph{NarrativeGaze} denotes its gaze channel, which the planner of Section~\ref{sec:planning} extends.
 
-In an authoring study with 16 participants from film, game, VFX and technical-animation backgrounds, each participant animated four two-character scenes, two by changing the prompt and regenerating the plan and two by editing the plan directly. The rating of how well the result matched the intended reading was higher with editing (5.97 versus 5.09 on a seven-point scale), as was final satisfaction (6.03 versus 5.06). The condition order was fixed, the outcomes were self-assessed, and no reduction in workload was established. This study establishes the editable script as an authoring representation, so the PhD evaluation does not repeat it. In the text-only context ablation (six vignettes, 48 proposals), full context improved scene fit (5.08 versus 4.80) and change timing (5.09 versus 4.84). The differences were small, partly because two vignettes were low-context by design; the perception studies therefore use scenes in which the dialogue underdetermines the performance, rendered as animation, with forced-choice measures.
+\paragraph{Development.} The system was developed in two stages in one code base. The first stage worked from film: given the full context of a scene and its exact transcript, an LLM wrote an actor-style annotation of the performance in readable text, which code parsed and compiled into JALI transcript tags, gaze events and eyelid and blink events applied in Maya. The second stage turned this into an editable authoring tool. It was evaluated in a manuscript submitted in 2026 and now being revised for CASAXR 2027 (Section~\ref{sec:plan}).
 
-Two findings of the prototype bear directly on the present scope. Participants reported insufficient coordination between head participation and eye motion in some gaze shifts, which motivates the eye--head allocation of Section~\ref{sec:realisation}. And most edits concerned affect, which participants could state but the fixed expression library could not always realise; this project therefore takes expression as an input that the animator controls, and concentrates on gaze.
+\paragraph{Design.} Formative interviews with five practitioners in film animation, game cinematics, previsualisation and game design informed the design. Participants described performance as beginning from narrative motivation, relationships and subtext but judged visually, and wanted to keep acceptable generated choices while revising disputed ones. The system therefore places an editable representation, \emph{Semantic Performance Tags}, between context and execution (Figure~\ref{fig:prototype}). Its input is labelled dialogue for two characters, an optional free-text Acting Direction and the two character identities; the dialogue is converted into global word anchors. A pretrained LLM (\texttt{gpt-5.6-luna}, medium reasoning effort, no task-specific training) produces, in a single call, an initial state for both characters and sparse beats. Each beat is anchored to a word, carries a short acting interpretation and changes at least one channel: visible affect with an intensity, from the closed vocabulary of JALI's expression library; attention, as a persistent \texttt{GAZE} or a brief \texttt{GLANCE} to an interlocutor, another person, an object or an aversion direction; head behaviour; or a performative blink. Listener reactions can be anchored to the earliest sufficient word in the other character's speech. The output is validated and compiled into a shared plan, which the Maya interface shows as one tag panel per character over the same dialogue (Figure~\ref{fig:prototype-ui}). Edits are validated and recompiled deterministically, without another LLM call. Each semantic gaze target is mapped to a look-at pose that the animator captures in the current shot, so that the plan does not depend on camera or staging.
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=\textwidth,trim=0 40 0 20,clip]{figures/prototype_pipeline.pdf}
+\caption{The editable performance planning prototype. Dialogue and scene context produce a performance plan of Semantic Performance Tags for both characters; the animator changes selected decisions, and the plan is recompiled to animation in Maya.}
+\label{fig:prototype}
+\end{figure}
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=0.55\textwidth,trim=250 0 420 0,clip]{figures/prototype_interface.pdf}
+\caption{The Maya interface of the prototype: (A) dialogue, Acting Direction and audio; (B) plan generation; (C) editable Semantic Performance Tags for both characters; (D) read-only acting interpretation by phrase; (E) character mapping and look-at calibration; (F) animation generation.}
+\label{fig:prototype-ui}
+\end{figure}
+
+\paragraph{Studies.} Two studies evaluated the system. In an authoring study, 16 participants from film, game, VFX and technical-animation backgrounds each animated four two-character scenes of 24--108\,s, two by changing the Acting Direction and regenerating the plan and two by editing the tags directly. The rating of how well the result matched the intended reading was higher with editing (5.97 against 5.09 on a seven-point scale), as was final satisfaction (6.03 against 5.06), both after Holm correction; the condition order was fixed and the outcomes were self-assessed, and workload did not differ. Reconstructing the final plans showed that participants kept 769 of 836 generated decisions (92.0\%). For gaze, they kept 269 of 278 decisions, changed 4, removed 5 and added 17; most of the interventions were additions, gaze changes that the model had not proposed. Of the 60 modified decisions across all channels, 54 concerned affect. In a text-only context ablation, raters compared 48 proposals for six vignettes generated with and without narrative context. Full context improved overall scene fit (5.08 against 4.80) and the timing of changes (5.09 against 4.84) after Holm correction, whereas the ratings for intention, affect and gaze (5.08 against 4.85) did not differ significantly.
+
+\paragraph{Implications for this project.} Three findings shaped the present scope. First, most edits concerned affect, and participants reported that JALI's expression library could not realise nuanced or mixed states; the project therefore takes expression as given and concentrates on gaze. Second, participants reported insufficient coordination between head and eye motion in some gaze shifts, which motivates the eye--head allocation of Section~\ref{sec:realisation}. Third, narrative context improved the fit and timing of the performance as a whole, but the gaze proposals rested on the general knowledge of the model and the additions that animators made show what it left out. Whether evidence from performed film can supply that direction is the question of RQ2. The authoring workflow has been evaluated, so the PhD does not repeat it; the planner without rules is condition C2 of the main perception study (Section~\ref{sec:evaluation}).
 
 \subsection{OscarDP: Film Gaze Pipeline}
 \label{sec:prelim-oscardp}
@@ -525,7 +537,7 @@ OscarDP has been implemented as seven stages (Table~\ref{tab:oscardp}). The firs
 
 \paragraph{Facial measurement.} The pipeline also measured facial expression in the same footage, at the precision of the control curves of a rig. Two methods were run on the close-ups of \texttt{seq\_006}. Action units estimated with OpenFace \citep{baltrusaitis2018openface} shifted by about two intensity points between shots of the same actor, were confounded by gaze shifts and blinks, and missed all five facial events that the reviewer marked, including two clearly visible eyelid closures. Per-frame 3D face reconstruction (FLAME fitted with Pixel3DMM, \citealp{li2017flame,giebenhain2026pixel3dmm}) was fitted to 10 of the 11 reliable close-up tracks (1,990 frames). Its head rotations agreed with OpenFace where the head moved (angular-speed correlation 0.69--0.90), shapes of the same actor were closer than those of different actors (1.65 against 3.92\,mm), and its eyelid parameters caught both gaze-shift blinks that the OpenFace blink unit missed. Head pose, however, leaked into expression: brow height fell by about 0.1\,mm per degree of head pitch, so a brow raise during a nod appeared only after a linear correction. In a random sample of the resulting facial events, only 2 of 7 brow events and none of 7 mouth events were real, and expression during speech could not be separated from articulation.
 
-The pilot therefore shows that frame-level facial actions cannot yet be measured from film at the precision a rig needs, which is why the project does not generate expression and takes it from the animator. It does not show that a character's affect cannot be labelled. The direction rules need a coarse affect state per line or beat, which multimodal models that read the clip, the dialogue and the speech together are designed to provide (Section~\ref{sec:dataset}). The next step is to label the affect of the three pilot sequences with such models and compare the labels with the reviewer's, before affect enters the dataset as a condition.
+The pilot therefore shows that frame-level facial actions cannot yet be measured from film at the precision a rig needs, which is why the project does not generate expression and takes it as given, set by the animator or by an existing facial animation system such as JALI. It does not show that a character's affect cannot be labelled. The direction rules need a coarse affect state per line or beat, which multimodal models that read the clip, the dialogue and the speech together are designed to provide (Section~\ref{sec:dataset}). The next step is to label the affect of the three pilot sequences with such models and compare the labels with the reviewer's, before affect enters the dataset as a condition.
 
 The pilot covers three sequences from one film; its statistics are descriptive, and the gaze methods were developed on the first two sequences, so the blind sample of the third gives the out-of-sample estimate. The next steps are to write the annotation guide from Table~\ref{tab:labels}, process the remaining \emph{Bugonia} candidates and at least one other film, and apply the blind sampled evaluation to each new sequence.
 
@@ -611,7 +623,7 @@ Rapid change in LLMs. & The script schema and the rules are model-independent; c
 \addlinespace
 A full S$^3$ implementation is not available. & A documented S$^3$-inspired implementation is used and reported as such, with its inputs and differences stated. \\
 \addlinespace
-Copyright restricts use and release. & Copies are made under s.29A from clips published by the rights holder or its licensed channel and kept on access-controlled storage; only code, the guide and time-coded labels are released; the procedure will be confirmed with the University's copyright officer before the visual tier is extended. \\
+Copyright restricts use and release. & Copies are made under s.29A from clips published by the rights holder or its licensed channel and kept on access-controlled storage; only code, the guide and time-coded labels are released; the procedure is reviewed with the University's copyright officer before the visual tier is extended, and if a source is not approved, the visual tier is limited to approved material while the text tier continues. \\
 \bottomrule
 \end{tabularx}
 \end{center}

@@ -86,3 +86,12 @@ These are possible figures/tables for a later draft. Prepare them only when the 
 - [x] **Speech audio is mandatory in the present system:** write runtime inputs as dialogue/script + corresponding speech audio; character and scene context are inferred or optionally supplied. The film dataset's AU/shot/head measurements are *not* runtime inputs.
 - [ ] **Production output representation:** verify precise output formats for each cited method before claiming direct Maya/Blender/Unity compatibility. In 2.2 the representation taxonomy is conceptual and may overlap.
 - [ ] **New citations:** primary publication records were checked for Song et al. CVPR 2026, Busacchi et al. SIGGRAPH Posters 2026, Yang et al. DESTalker (CAVW 2026) and HiFTalker (CGF 2026). Confirm page numbers, proceedings format, and LaTeX output during final BibTeX audit.
+
+## 2026-12-05 round 7 (Figure 1, script, measurement, prototype)
+- Figure 1: added data/rules row (OscarDP -> semantic / structural rules -> gaze script / realisation); "review & edit"; expression label and caption aligned ("set by the animator or a speech-driven system, used only at realisation").
+- Gaze script: function per event kept; conditions + affect added per beat (vocab table row, 4.2 text, Figure 2 note).
+- GLANCE sentence removed from 4.2 (the 5.1 description of the CHI prototype still names its own GAZE/GLANCE tags).
+- 4.3 Measurement compressed; Whisper and MFA named; models/accuracy pointed to 5.2.
+- Copyright wording: review with the University's copyright officer before extending the visual tier (Jan 2027); risk row adds fallback.
+- Facial pilot: "takes it as given".
+- 5.1 + 5.2 merged into "NarrativeGaze and the Editable Performance Planning Prototype" (Development / Design / Studies / Implications) with Figures 3-4 from the CHI slides.

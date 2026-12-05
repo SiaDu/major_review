@@ -19,9 +19,9 @@
 \begin{tikzpicture}[
   font=\footnotesize, color=ink,
   card/.style={draw=hair, fill=card, rounded corners=4pt, line width=0.6pt,
-               minimum width=3.2cm, minimum height=1.9cm, inner sep=0pt},
+               minimum width=3.5cm, minimum height=1.9cm, inner sep=0pt},
   ttl/.style={font=\footnotesize\bfseries, anchor=north west},
-  dsc/.style={font=\scriptsize, color=muted, anchor=north west, align=left, text width=2.85cm},
+  dsc/.style={font=\scriptsize, color=muted, anchor=north west, align=left, text width=3.15cm},
   num/.style={circle, fill=#1, text=white, font=\scriptsize\bfseries, inner sep=0pt, minimum size=3.6mm},
   arr/.style={-{Stealth[length=1.8mm]}, draw=muted, line width=0.6pt},
   hdr/.style={font=\scriptsize\bfseries, color=muted},
@@ -39,44 +39,45 @@
 
 % cards
 \foreach \i/\x/\t/\d in {
-  1/2.95/Context interpretation/{Story, scene and line: status, knowledge, tactics, addressees, referents},
-  3/10.65/Realisation/{Eye--head allocation, blinks over the given expression, line-level head activity}}{
+  1/2.8/Context interpretation/{Story, scene and line: status, knowledge, tactics, addressees, referents},
+  3/10.7/Realisation/{Eye--head allocation, timing, blinks and head activity over the given expression}}{
   \node[card, anchor=north west] (c\i) at (\x,2.3) {};
   \node[num=muted] at ($(c\i.north west)+(0.3,-0.32)$) {\i};
   \node[ttl] at ($(c\i.north west)+(0.55,-0.17)$) {\t};
   \node[dsc] at ($(c\i.north west)+(0.18,-0.62)$) {\d};
 }
-\node[card, anchor=north west, draw=accent, fill=accentbg, line width=0.9pt] (c2) at (6.8,2.3) {};
+\node[card, anchor=north west, draw=accent, fill=accentbg, line width=0.9pt] (c2) at (6.75,2.3) {};
 \node[num=accent] at ($(c2.north west)+(0.3,-0.32)$) {2};
 \node[ttl, color=accent] at ($(c2.north west)+(0.55,-0.17)$) {Gaze script};
-\node[dsc, color=ink!80] at ($(c2.north west)+(0.18,-0.62)$) {An LLM writes sparse gaze events: target, anchor and function};
+\node[dsc, color=ink!80] at ($(c2.north west)+(0.18,-0.62)$) {An LLM writes sparse gaze events (target, anchor, function) and each beat's conditions and affect};
 
 % output (no box)
-\node[hdr, anchor=north west] at (14.45,2.25) {OUTPUT};
-\node[anchor=north west, align=left, font=\scriptsize, text width=1.6cm] at (14.45,1.9) {Editable 3D gaze\\[1pt] \textcolor{muted}{eye and head curves, blinks}};
+\node[hdr, anchor=north west] at (14.55,2.25) {OUTPUT};
+\node[anchor=north west, align=left, font=\scriptsize, text width=1.6cm] at (14.55,1.9) {Editable 3D gaze\\[1pt] \textcolor{muted}{eye and head curves, blinks}};
 
 \draw[arr] (2.45,1.35) -- (c1.west |- 0,1.35);
 \draw[arr] (c1.east |- 0,1.35) -- (c2.west |- 0,1.35);
 \draw[arr] (c2.east |- 0,1.35) -- (c3.west |- 0,1.35);
-\draw[arr] (c3.east |- 0,1.35) -- (14.35,1.35);
+\draw[arr] (c3.east |- 0,1.35) -- (14.45,1.35);
 
 % creator loop
 \node[font=\scriptsize\bfseries] (cr) at ($(c2.north)+(0,0.75)$) {Creator};
 \draw[arr, {Stealth[length=1.8mm]}-{Stealth[length=1.8mm]}] (cr.south) -- (c2.north);
-\node[font=\scriptsize, color=muted, anchor=west, align=left] at ($(c2.north)+(0.12,0.36)$) {reviews, chooses a\\ reading, edits events};
+\node[font=\scriptsize, color=muted, anchor=west, align=left] at ($(c2.north)+(0.12,0.36)$) {review \& edit};
 
 % given expression -> realisation only
-\node[font=\scriptsize, align=center, anchor=south] (fx) at ($(c3.north)+(0,0.5)$) {\textbf{Facial expression, lip-sync}\\ \textcolor{muted}{set by the animator}};
+\node[font=\scriptsize, align=center, anchor=south] (fx) at ($(c3.north)+(0,0.5)$) {\textbf{Facial expression, lip-sync}\\ \textcolor{muted}{set by the animator or a}\\ \textcolor{muted}{speech-driven system}};
 \draw[arr] (fx.south) -- (c3.north);
 
-% dataset band
-\fill[band, rounded corners=4pt] (6.8,-0.45) rectangle (13.85,-1.55);
-\node[font=\footnotesize\bfseries, anchor=west] at (7.0,-0.72) {OscarDP film gaze data $\rightarrow$ direction rules};
-\node[font=\scriptsize, anchor=west, align=left] at (7.0,-1.2) {\textbf{Semantic rules}};
-\draw[hair, line width=0.6pt] (10.45,-1.02) -- (10.45,-1.38);
-\node[font=\scriptsize, anchor=west, align=left] at (10.6,-1.2) {\textbf{Structural rules}};
-\draw[arr] ($(c2.south)+(0,-0.68)$) -- node[font=\scriptsize, color=muted, left, align=right]{direction\\ notes} ($(c2.south)+(0,0)$);
-\draw[arr] ($(c3.south)+(0,-0.68)$) -- node[font=\scriptsize, color=muted, right, align=left]{timing\\ parameters} ($(c3.south)+(0,0)$);
+% data and rules
+\tikzset{box/.style={draw=hair, fill=band, rounded corners=4pt, line width=0.6pt, minimum width=3.5cm, minimum height=1.0cm, anchor=north west, align=center, font=\scriptsize}}
+\node[box] (data) at (2.8,-0.45) {\textbf{OscarDP film gaze data}\\ \textcolor{muted}{conditions + measured gaze}};
+\node[box] (sem) at (6.75,-0.45) {\textbf{Semantic rules}\\ \textcolor{muted}{what is said, and why}};
+\node[box] (str) at (10.7,-0.45) {\textbf{Structural rules}\\ \textcolor{muted}{turns and timing}};
+\draw[arr] (data.east) -- (sem.west);
+\draw[arr] (data.south) -- ++(0,-0.3) -| node[pos=0.25, font=\scriptsize, color=muted, below]{rules extracted from the film data} (str.south);
+\draw[arr] (sem.north) -- node[font=\scriptsize, color=muted, left, align=right]{direction\\ notes} (c2.south);
+\draw[arr] (str.north) -- node[font=\scriptsize, color=muted, right, align=left]{timing\\ parameters} (c3.south);
 
 \end{tikzpicture}
 \end{document}
