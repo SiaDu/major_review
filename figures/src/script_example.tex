@@ -1,0 +1,80 @@
+\documentclass[border=2pt]{standalone}
+\usepackage[T1]{fontenc}
+\usepackage[scaled=0.9]{helvet}
+\renewcommand{\familydefault}{\sfdefault}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,calc,positioning}
+\definecolor{ink}{HTML}{22262B}
+\definecolor{muted}{HTML}{6B7280}
+\definecolor{hair}{HTML}{D6D9DE}
+\definecolor{accent}{HTML}{2A7F76}
+\definecolor{band}{HTML}{F4F5F7}
+\definecolor{sam}{HTML}{3E6FB0}
+\definecolor{dana}{HTML}{D4873A}
+\definecolor{dir}{HTML}{BFC3C9}
+\definecolor{fn}{HTML}{7D62B0}
+\begin{document}
+\hyphenpenalty=10000
+\begin{tikzpicture}[font=\footnotesize, color=ink]
+\def\L{2.75}\def\R{15.95}
+% legend
+\foreach \c/\t/\x in {sam/Sam/10.9, dana/Dana/12.1, dir/aversion/13.45}{
+  \fill[\c, rounded corners=1pt] (\x,-0.07) rectangle (\x+0.32,0.07);
+  \node[font=\scriptsize, anchor=west, color=muted] at (\x+0.36,0) {\t};}
+\node[font=\scriptsize, color=muted, anchor=east] at (10.8,0) {gaze target:};
+
+% ---- dialogue row
+\def\wy{-0.75}
+\node[anchor=east, font=\scriptsize\bfseries, color=muted] at (2.45,\wy) {DIALOGUE};
+\node[anchor=west, font=\scriptsize, color=muted] at (\L,\wy+0.3) {Sam};
+\foreach \w/\x in {I/2.8, checked/3.02, it/4.12}{\node[anchor=base west, font=\footnotesize, inner sep=1pt] at (\x,\wy-0.08) {\w};}
+\node[anchor=base west, font=\footnotesize\bfseries, inner sep=1pt] at (4.4,\wy-0.08) {twice};
+\draw[muted, dashed, line width=0.5pt, rounded corners=2pt] (5.2,\wy-0.17) rectangle (6.8,\wy+0.17);
+\node[font=\scriptsize, color=muted] at (6.0,\wy) {pause 0.8\,s};
+\foreach \w/\x in {are/6.95, you/7.42, sure/7.95, it's/8.5}{\node[anchor=base west, font=\footnotesize, inner sep=1pt] at (\x,\wy-0.08) {\w};}
+\node[anchor=base west, font=\footnotesize\bfseries, inner sep=1pt] at (8.95,\wy-0.08) {gone?};
+\draw[muted, dashed, line width=0.5pt, rounded corners=2pt] (9.85,\wy-0.17) rectangle (\R,\wy+0.17);
+\node[font=\scriptsize, color=muted] at (12.9,\wy) {silence while Dana reacts};
+
+% ---- anchors row
+\def\ay{-1.2}
+\node[anchor=east, font=\scriptsize\bfseries, color=muted] at (2.45,\ay) {ANCHORS};
+\draw[hair, line width=0.5pt] (\L,\ay) -- (\R,\ay);
+\foreach \x/\t in {4.4/{word onset}, 6.8/{pause end, $-$0.4\,s}, 9.68/{word end, + latency}, 11.55/{after 1.1\,s}}{
+  \fill[accent] (\x,\ay+0.09) -- (\x-0.08,\ay-0.05) -- (\x+0.08,\ay-0.05) -- cycle;
+  \node[font=\scriptsize, color=accent, anchor=north] at (\x,\ay-0.07) {\t};}
+\draw[accent, -{Stealth[length=1.4mm]}, line width=0.5pt] (6.73,\ay+0.02) -- (6.45,\ay+0.02);
+
+% guides
+\foreach \x in {4.4,6.4,9.95,11.55}{\draw[hair, line width=0.5pt, densely dotted] (\x,\ay-0.42) -- (\x,-4.35);}
+
+\def\bar#1#2#3#4#5{\fill[#3, rounded corners=1.5pt] (#1,#4-0.15) rectangle (#2,#4+0.15);
+  \node[font=\scriptsize\bfseries, text=white, anchor=west, inner sep=2pt] at (#1,#4) {#5};}
+\def\fnl#1#2{\node[font=\scriptsize, color=fn, anchor=west, inner sep=1pt] at (#1,#2) {#2};}
+
+% Sam
+\node[anchor=east, font=\scriptsize\bfseries, color=sam] at (2.45,-1.95) {Sam};
+\node[anchor=east, font=\scriptsize, color=muted] at (2.45,-2.25) {gaze};
+\node[anchor=east, font=\scriptsize, color=muted] at (2.45,-2.6) {function};
+\bar{\L}{4.4}{dana}{-2.25}{Dana}
+\bar{4.4}{6.4}{dir}{-2.25}{down}
+\bar{6.4}{\R}{dana}{-2.25}{Dana}
+\node[font=\scriptsize, color=fn, anchor=west] at (4.42,-2.6) {recall};
+\node[font=\scriptsize, color=fn, anchor=west] at (6.42,-2.6) {monitor partner (question)};
+% Dana
+\draw[hair, line width=0.4pt] (0.9,-2.98) -- (\R,-2.98);
+\node[anchor=east, font=\scriptsize\bfseries, color=dana] at (2.45,-3.3) {Dana};
+\node[anchor=east, font=\scriptsize, color=muted] at (2.45,-3.6) {gaze};
+\node[anchor=east, font=\scriptsize, color=muted] at (2.45,-3.95) {function};
+\bar{\L}{9.95}{sam}{-3.6}{Sam}
+\bar{9.95}{11.55}{dir}{-3.6}{left}
+\bar{11.55}{\R}{sam}{-3.6}{Sam}
+\node[font=\scriptsize, color=fn, anchor=west] at (\L+0.02,-3.95) {listen to speaker};
+\node[font=\scriptsize, color=fn, anchor=west] at (9.97,-3.95) {avoidance};
+\node[font=\scriptsize, color=fn, anchor=west] at (11.57,-3.95) {engagement (reassure)};
+
+% conditions
+\node[font=\scriptsize, color=muted, anchor=north west, text width=13.2cm] at (\L,-4.45)
+  {Recognised conditions: Sam asks a direct question of Dana (addressee); Dana knows the item is lost and is hiding it (information state, concealment); her tactic changes from avoiding to reassuring after the pause (beat boundary).};
+\end{tikzpicture}
+\end{document}
