@@ -103,3 +103,13 @@ These are possible figures/tables for a later draft. Prepare them only when the 
 - 5.1 Implications rewritten to lead with gaze (prompt already had gaze acting priors -- verified in CHI supplementary prompts; context raised fit/timing but not gaze ratings; additions) -> RQ2/C2; eye-head -> 4.6; expression as scope sentence.
 - Interpretation paragraph: rejected parts relied on unreliable frame-level facial measurements.
 - Future Work opener plain; Applications now AI-assisted production, cites SceneCraft (AIIDE 2023) and Audio2Face-3D (arXiv 2508.16401), both verified.
+
+## 2026-12-05 round 9 (remaining supervisor highlights)
+- "sparse" defined at first use in the Intro.
+- Own work removed from the lit review: Table 1 "This project" row; 2.6 pilot clause; 2.4 "property this project needs".
+- 5.1 names the paper (Context-Aware Semantic Performance Planning for Editable Conversational Character Animation); Research Plan: submitted to CASAXR 2027 (under review), listed under the completed block.
+- Interpretation paragraph names OpenFace AUs and FLAME fitting instead of "next paragraph".
+- Bugonia introduced in the 5.2 opening sentence.
+- 6.3 "authoring workflow already evaluated" sentence removed; editability check moved into 6.2 motion measures.
+- RQ1: "editable" dropped.
+- Not changed (by choice): Intro first sentence "uniquely powerful".
