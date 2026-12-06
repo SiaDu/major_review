@@ -124,3 +124,9 @@ These are possible figures/tables for a later draft. Prepare them only when the 
 - Plan: quota table explained; fine-tuning moved into plan. Future Work section deleted.
 - Conditional figure slots: bugonia_shot215.pdf (Intro), bugonia_shot222.pdf (replaces seq006_case222), bugonia_measure.pdf (4.3), bugonia_seq012.pdf (5.2).
 - Not changed: Intro first sentence; "Computational film analysis" title (to discuss).
+
+## 2026-12-06 round 11 (Bugonia figures)
+- Added Codex figures: bugonia_shot215 (Intro Fig 1), bugonia_editing (4.3, referenced from Intro "edited"), bugonia_sequences (5.2 opening, referenced from 4.3 candidate sequences), bugonia_shot222 (replaces old case215/case222 subfigures), bugonia_seq012 (T9).
+- Gaze lead before "Or you" unified to 0.76 s (Intro, caption, 4.4 example, Table 5 S2/T3, 5.2); direction-note example uses $x$.
+- Old seq006_case215 subfigure removed. Measurement figure slot dropped.
+- Suggested figure tweaks (optional): eye-region crops in shot215; arrows in editing close-ups.
