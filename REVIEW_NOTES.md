@@ -113,3 +113,14 @@ These are possible figures/tables for a later draft. Prepare them only when the 
 - 6.3 "authoring workflow already evaluated" sentence removed; editability check moved into 6.2 motion measures.
 - RQ1: "editable" dropped.
 - Not changed (by choice): Intro first sentence "uniquely powerful".
+
+## 2026-12-06 round 10 (Yang's email + 69 PDF comments)
+- Abstract rewritten as a story (aim, objectives, done, remaining); no S3, no numbers.
+- Intro: running example (Sam/Dana) + Bugonia shot 215 figure (placeholder until figures/bugonia_shot215.pdf exists); terms defined at first use (condition, edited/shot/cut, direction rule with format, semantic/structural, beat, line, pause, gaze script, creator, forced alignment, perception studies); Applications moved in as motivation; contributions list replaced by Aim + O1–O4 (mapped to RQ1–RQ4).
+- Lit review: by hand/caller/typed/parameters/minor limbs/codified clarified; 2.3 opening + Table 1 caption no longer repeat; 2.3 closing critique made neutral; "editable" removed from 2.4; film counts added (AVA 430, AVA-ActiveSpeaker 188, MovieCuts 1,986 films / 9,363 scenes; verified); facial sentence removed from 2.6.
+- Method: Figure 1 relabelled as system framework with "used for a new scene" / "built once from film" halves; 0.5 s closure threshold cited (Willett et al. 2023, blinks 250–450 ms); tiers explained; units of analysis point to Intro; new data-structure figure (figures/src/data_structure.tex); power calculation in plain words (checked: n≈60 per side); blind, survival analysis, development/held-out, direction notes (format + why), rule extraction (what is automatic), NarrativeGaze, script schema explained; allocation -> coordination.
+- Prelim retitled "Completed to Date"; single call, deterministic recompile, Holm, Bugonia choice, how many films explained.
+- Evaluation: what has started vs after Major; Study 1 = expression only vs expression with gaze, side by side; C0 renamed expression only.
+- Plan: quota table explained; fine-tuning moved into plan. Future Work section deleted.
+- Conditional figure slots: bugonia_shot215.pdf (Intro), bugonia_shot222.pdf (replaces seq006_case222), bugonia_measure.pdf (4.3), bugonia_seq012.pdf (5.2).
+- Not changed: Intro first sentence; "Computational film analysis" title (to discuss).

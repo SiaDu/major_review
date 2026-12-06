@@ -40,7 +40,7 @@
 % cards
 \foreach \i/\x/\t/\d in {
   1/2.8/Context interpretation/{Story, scene and line: status, knowledge, tactics, addressees, referents},
-  3/10.7/Realisation/{Eye--head allocation, timing, blinks and head activity over the given expression}}{
+  3/10.7/Realisation/{Eye--head coordination, timing, blinks and head activity over the given expression}}{
   \node[card, anchor=north west] (c\i) at (\x,2.3) {};
   \node[num=muted] at ($(c\i.north west)+(0.3,-0.32)$) {\i};
   \node[ttl] at ($(c\i.north west)+(0.55,-0.17)$) {\t};
@@ -69,6 +69,11 @@
 \node[font=\scriptsize, align=center, anchor=south] (fx) at ($(c3.north)+(0,0.5)$) {\textbf{Facial expression, lip-sync}\\ \textcolor{muted}{set by the animator or a}\\ \textcolor{muted}{speech-driven system}};
 \draw[arr] (fx.south) -- (c3.north);
 
+
+% halves
+\draw[dashed, draw=hair, line width=0.7pt] (2.6,-0.22) -- (16.3,-0.22);
+\node[hdr, anchor=north west, color=accent] at (0,3.55) {SYSTEM: USED FOR A NEW SCENE};
+\node[hdr, anchor=north west, align=left, color=accent] at (0,-0.45) {BUILT ONCE\\ FROM FILM};
 % data and rules
 \tikzset{box/.style={draw=hair, fill=band, rounded corners=4pt, line width=0.6pt, minimum width=3.5cm, minimum height=1.0cm, anchor=north west, align=center, font=\scriptsize}}
 \node[box] (data) at (2.8,-0.45) {\textbf{OscarDP film gaze data}\\ \textcolor{muted}{conditions + measured gaze}};
