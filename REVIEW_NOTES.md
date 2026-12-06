@@ -130,3 +130,8 @@ These are possible figures/tables for a later draft. Prepare them only when the 
 - Gaze lead before "Or you" unified to 0.76 s (Intro, caption, 4.4 example, Table 5 S2/T3, 5.2); direction-note example uses $x$.
 - Old seq006_case215 subfigure removed. Measurement figure slot dropped.
 - Suggested figure tweaks (optional): eye-region crops in shot215; arrows in editing close-ups.
+
+## 2026-12-06 round 12 (real examples)
+- S3 Directorial Script: real tag syntax from the paper (<avert-up>...<avert-up/>; look-at, directional, override tags) in Intro and 2.3; "which tag, on which words, is left to the person".
+- Prototype figure caption: confirmed by the author as a real authoring-study edit (Joan: GLANCE-DOWN + HEAD-DOWN-SUBTLE added; Chayton Watchful 65 -> 35).
+- Studies: added-look breakdown from rq3_plan_decisions_raw.csv (17 added: 8 down, 9 at another character; 19 of 26 gaze changes in the grieving-parents scene, 108 s).
