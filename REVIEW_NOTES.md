@@ -145,3 +145,10 @@ These are possible figures/tables for a later draft. Prepare them only when the 
 - Old conceptual Figure 1 (three choices) and Figure 3 (script example) removed; 4.2 now gives the same exchange as Table "gaze script" (tab:script) with anchors, functions and Dana's beat record.
 - Intro text describes Dana's down (guilt) and left (making up an answer); data-structure figure lanes updated to DOWN + LEFT.
 - Figure script: figures/src/intro_example.py (frames in figures/src/example_frames/).
+
+## 2026-12-07 round 16
+- Section 3 (Research Questions) removed; gaps now point to O1–O4; RQ refs converted to objectives.
+- Clip sources in all frame captions (seq_006 and seq_014: Movieclips; seq_012: Popcorn Picks, likely operated for Universal via RHEI, unconfirmed — for copyright review); 4.3 source policy: distributors' channels or channels publishing on their behalf, channel recorded, list reviewed with copyright officer.
+- Wording: two LLM families rationale; sample size in plain words; Whisper -> MFA re-alignment rationale; eye–head order not fixed; Kaplan–Meier explained problem-first; 10 s threshold removed; Bradley–Terry explained.
+- DePaulo 2003 already cited in 4.4 (S6 discussion); no new deception citation added.
+- Not changed (by choice): tactic definition, audience-knows field, self-control field.
