@@ -139,3 +139,9 @@ These are possible figures/tables for a later draft. Prepare them only when the 
 ## 2026-12-07 round 13 (Intro figure)
 - Intro Figure 1 is now a conceptual figure of the Sam/Dana line with three gaze choices for Dana (A hold, B down, C away and back) and what each tells the viewer (figures/src/intro_choices.tex).
 - Bugonia shot 215 figure moved to 5.2 "Gaze by role"; Intro keeps one sentence pointing to Section 5.2.
+
+## 2026-12-07 round 14 (one example figure)
+- Intro Figure 1 replaced by one illustrative figure with the author's two Maya characters (Sam, Dana; frames mirrored as in her slide): frames 1-4 + timeline in the Bugonia figure style, with a "why" row per character (Dana: listens, guilt -> down, makes up an answer -> left, reassures -> back).
+- Old conceptual Figure 1 (three choices) and Figure 3 (script example) removed; 4.2 now gives the same exchange as Table "gaze script" (tab:script) with anchors, functions and Dana's beat record.
+- Intro text describes Dana's down (guilt) and left (making up an answer); data-structure figure lanes updated to DOWN + LEFT.
+- Figure script: figures/src/intro_example.py (frames in figures/src/example_frames/).
