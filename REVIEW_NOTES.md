@@ -135,3 +135,7 @@ These are possible figures/tables for a later draft. Prepare them only when the 
 - S3 Directorial Script: real tag syntax from the paper (<avert-up>...<avert-up/>; look-at, directional, override tags) in Intro and 2.3; "which tag, on which words, is left to the person".
 - Prototype figure caption: confirmed by the author as a real authoring-study edit (Joan: GLANCE-DOWN + HEAD-DOWN-SUBTLE added; Chayton Watchful 65 -> 35).
 - Studies: added-look breakdown from rq3_plan_decisions_raw.csv (17 added: 8 down, 9 at another character; 19 of 26 gaze changes in the grieving-parents scene, 108 s).
+
+## 2026-12-07 round 13 (Intro figure)
+- Intro Figure 1 is now a conceptual figure of the Sam/Dana line with three gaze choices for Dana (A hold, B down, C away and back) and what each tells the viewer (figures/src/intro_choices.tex).
+- Bugonia shot 215 figure moved to 5.2 "Gaze by role"; Intro keeps one sentence pointing to Section 5.2.

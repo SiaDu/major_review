@@ -1,0 +1,61 @@
+\documentclass[border=2pt]{standalone}
+\usepackage[T1]{fontenc}
+\usepackage[scaled=0.9]{helvet}
+\renewcommand{\familydefault}{\sfdefault}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,calc,positioning}
+\definecolor{ink}{HTML}{22262B}
+\definecolor{muted}{HTML}{6B7280}
+\definecolor{hair}{HTML}{D6D9DE}
+\definecolor{accent}{HTML}{2A7F76}
+\definecolor{accentbg}{HTML}{E7F2F0}
+\definecolor{band}{HTML}{F4F5F7}
+\definecolor{sam}{HTML}{3E6FB0}
+\definecolor{dir}{HTML}{BFC3C9}
+\begin{document}
+\hyphenpenalty=10000
+\begin{tikzpicture}[font=\footnotesize, color=ink]
+\def\L{2.6}\def\R{12.2}
+% legend
+\foreach \c/\t/\x in {sam/{looks at Sam}/7.9, dir/{looks away}/10.15}{
+  \fill[\c, rounded corners=1pt] (\x,-0.07) rectangle (\x+0.32,0.07);
+  \node[font=\scriptsize, anchor=west, color=muted] at (\x+0.36,0) {\t};}
+\node[font=\scriptsize, color=muted, anchor=east] at (7.8,0) {Dana's gaze:};
+
+% dialogue
+\def\wy{-0.7}
+\node[anchor=east, font=\scriptsize\bfseries, color=muted] at (2.4,\wy) {SAM SAYS};
+\foreach \w/\x in {I/2.65, checked/2.87, it/3.97}{\node[anchor=base west, inner sep=1pt] at (\x,\wy-0.08) {\w};}
+\node[anchor=base west, inner sep=1pt] at (4.25,\wy-0.08) {twice};
+\draw[muted, dashed, line width=0.5pt, rounded corners=2pt] (5.05,\wy-0.17) rectangle (6.25,\wy+0.17);
+\node[font=\scriptsize, color=muted] at (5.65,\wy) {pause};
+\foreach \w/\x in {are/6.35, you/6.82, sure/7.35, it's/7.9}{\node[anchor=base west, inner sep=1pt] at (\x,\wy-0.08) {\w};}
+\node[anchor=base west, font=\footnotesize\bfseries, inner sep=1pt] at (8.35,\wy-0.08) {gone?};
+\draw[muted, dashed, line width=0.5pt, rounded corners=2pt] (9.25,\wy-0.17) rectangle (\R,\wy+0.17);
+\node[font=\scriptsize, color=muted] at (10.7,\wy) {Dana starts to reply};
+\draw[hair, densely dotted, line width=0.5pt] (9.2,\wy-0.25) -- (9.2,-3.75);
+
+% options
+\def\bar#1#2#3#4#5{\fill[#3, rounded corners=1.5pt] (#1,#4-0.17) rectangle (#2,#4+0.17);
+  \node[font=\scriptsize\bfseries, text=white, anchor=west, inner sep=2pt] at (#1,#4) {#5};}
+\def\opt#1#2#3{\node[anchor=east, font=\scriptsize\bfseries, color=ink, align=right] at (2.4,#1) {#2};
+  \node[anchor=west, font=\scriptsize, color=muted, text width=4.6cm, align=left] at (\R+0.25,#1) {#3};}
+
+\opt{-1.4}{A}{holds his gaze:\\ \textcolor{ink}{she seems open and calm}}
+\bar{\L}{\R}{sam}{-1.4}{on Sam}
+
+\opt{-2.4}{B}{looks down as the question lands:\\ \textcolor{ink}{she seems guilty}}
+\bar{\L}{8.35}{sam}{-2.4}{on Sam}
+\bar{8.35}{\R}{dir}{-2.4}{down}
+
+\opt{-3.4}{C}{looks away, then back as she reassures him:\\ \textcolor{ink}{she avoids the question, then covers}}
+\bar{\L}{9.35}{sam}{-3.4}{on Sam}
+\bar{9.35}{10.55}{dir}{-3.4}{away}
+\bar{10.55}{\R}{sam}{-3.4}{on Sam}
+
+% note
+\node[anchor=north west, draw=accent, fill=accentbg, rounded corners=3pt, line width=0.6pt,
+      text width=16.2cm, align=left, inner sep=5pt, font=\scriptsize] at (0.3,-4.0)
+  {\textbf{Same words, same timing; the story decides.} Dana knows the item is lost and is hiding it. A reading that she is hiding it calls for B or C; the script written for her by the planner of this project is C (Figure~3).};
+\end{tikzpicture}
+\end{document}
